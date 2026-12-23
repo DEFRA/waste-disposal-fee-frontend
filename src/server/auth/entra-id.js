@@ -1,11 +1,9 @@
 import { WebIdentityTokenProvider } from '@defra/hapi-auth-oidc'
 
 import { config } from '#/config/config.js'
+import { sessionKeys } from '#/server/common/constants/session-keys.js'
 
 const WEB_IDENTITY_TOKEN_EARLY_REFRESH_MS = 60 * 1000
-
-export const USER_SESSION_KEY = 'user'
-export const RETURN_URL_KEY = 'authReturnUrl'
 
 export const authPaths = {
   signIn: '/auth/sign-in',
@@ -114,7 +112,7 @@ export function updateUserSession(session, token) {
  * yar only loads the session on routes that exist, so there's none on 404 pages.
  */
 export function getUserSession(request) {
-  return request?.yar?.id ? request.yar.get(USER_SESSION_KEY) : undefined
+  return request?.yar?.id ? request.yar.get(sessionKeys.user) : undefined
 }
 
 export function isSafeReturnUrl(url) {
