@@ -3,10 +3,6 @@ import { audit } from '@defra/cdp-auditing'
 import { config } from '#/config/config.js'
 import { createServer } from '#/server/server.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
-import {
-  getCalculatorRuns,
-  getRelativeYears
-} from '#/server/services/calculator-api.js'
 import { sessionCookie, signIn } from '#/test-helpers/sign-in.js'
 import {
   entraIdUrls,
@@ -14,7 +10,6 @@ import {
   fakeEntraIdFetch
 } from '#/test-helpers/fake-entra-id.js'
 
-vi.mock('#/server/services/calculator-api.js')
 vi.mock('@defra/cdp-auditing')
 
 function tokenRequests(fetchSpy) {
@@ -26,18 +21,19 @@ function tokenRequests(fetchSpy) {
 describe('#auth', () => {
   let server
   const fetchSpy = vi.spyOn(global, 'fetch')
+  const calculatorApi = { getRelativeYears: vi.fn() }
 
   // Entra ID settings come from the env in vitest.config.js
   beforeAll(async () => {
-    server = await createServer()
+    server = await createServer({ calculatorApi })
     await server.initialize()
   })
 
   beforeEach(() => {
     fetchSpy.mockReset()
     fetchSpy.mockImplementation(fakeEntraIdFetch())
-    getRelativeYears.mockResolvedValue([])
-    getCalculatorRuns.mockResolvedValue([])
+    calculatorApi.getRelativeYears.mockReset()
+    calculatorApi.getRelativeYears.mockResolvedValue([])
   })
 
   afterAll(async () => {
@@ -53,6 +49,7 @@ describe('#auth', () => {
 
     expect(statusCode).toBe(statusCodes.redirect)
     expect(headers.location).toBe('/auth/sign-in')
+    expect(calculatorApi.getRelativeYears).not.toHaveBeenCalled()
   })
 
   test('Should not need sign in for the health check', async () => {
@@ -261,7 +258,9 @@ describe('#auth', () => {
         scope: 'openid profile offline_access api://calculator-api/.default'
       })
     ])
-    expect(getRelativeYears).toHaveBeenCalledWith(refreshedAccessToken)
+    expect(calculatorApi.getRelativeYears).toHaveBeenCalledWith(
+      refreshedAccessToken
+    )
   })
 
   test('Should not refresh an access token that is still valid', async () => {
@@ -295,7 +294,6 @@ describe('#auth', () => {
 
     expect(statusCode).toBe(statusCodes.redirect)
     expect(headers.location).toBe('/auth/sign-in')
-    expect(getRelativeYears).not.toHaveBeenCalled()
     expect(audit).toHaveBeenCalledWith(
       {
         event: {

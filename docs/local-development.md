@@ -46,7 +46,7 @@ If you run the API from source on HTTPS, also run `npm run setup:api-cert`. See 
 npm run dev
 ```
 
-Open <https://localhost:7163>. You'll be sent to Microsoft to sign in, then back to the dashboard.
+Open <https://localhost:7163>. You'll be sent to Microsoft to sign in, then back to the home page.
 
 `npm run dev` restarts when files in `src/server` or `src/config` change. Sessions are kept in memory locally, so a restart signs you out. It doesn't restart for `.env` changes or installed packages, so restart it yourself. Views (`.njk`) and client assets reload without a restart.
 

@@ -1,0 +1,14 @@
+{% extends 'layouts/page.njk' %}
+
+{% block content %}
+  {{ appHeading({
+    text: heading
+  }) }}
+
+  <h2 class="govuk-heading-m">Financial years</h2>
+  <ul class="govuk-list" data-testid="financial-years">
+    {% for year in financialYears %}
+      <li>{{ year }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

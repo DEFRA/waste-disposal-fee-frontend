@@ -75,9 +75,4 @@ export function getRelativeYears(accessToken) {
   return get('v1/RelativeYears', accessToken)
 }
 
-/**
- * @returns the calculation runs for the relative year, newest first
- */
-export function getCalculatorRuns(relativeYear, accessToken) {
-  return get(`v1/calculatorRuns?relativeYear=${relativeYear}`, accessToken)
-}
+export const calculatorApi = { getRelativeYears }

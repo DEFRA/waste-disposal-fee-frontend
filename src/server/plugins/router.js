@@ -1,22 +1,25 @@
 import inert from '@hapi/inert'
 
-import { dashboard } from '../routes/dashboard/index.js'
 import { auth } from '../routes/auth/index.js'
 import { health } from '../routes/health/index.js'
+import { home } from '../routes/home/index.js'
 import { serveStaticFiles } from './serve-static-files.js'
 import { config } from '#/config/config.js'
 
 export const router = {
   plugin: {
     name: 'router',
-    async register(server) {
+    async register(server, { calculatorApi, clock }) {
       await server.register([inert])
 
       // Health-check route. Used by platform to check if service is running, do not remove!
       await server.register([health])
 
       // Application specific routes, add your own routes here
-      await server.register([auth, dashboard])
+      await server.register([
+        auth,
+        { plugin: home, options: { calculatorApi, clock } }
+      ])
 
       // Static assets
       if (!config.get('isProduction') && !config.get('isTest')) {

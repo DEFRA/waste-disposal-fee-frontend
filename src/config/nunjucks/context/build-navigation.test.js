@@ -1,7 +1,7 @@
 import { buildNavigation } from './build-navigation.js'
 
 describe('#buildNavigation', () => {
-  test('Should have no links, the service name links to the dashboard', () => {
+  test('Should have no links, the service name links to the home page', () => {
     expect(buildNavigation({ path: '/' })).toEqual([])
   })
 })

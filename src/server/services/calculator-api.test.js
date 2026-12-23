@@ -1,9 +1,6 @@
 import { config } from '#/config/config.js'
 import { getTraceId } from '@defra/hapi-tracing'
-import {
-  getCalculatorRuns,
-  getRelativeYears
-} from '#/server/services/calculator-api.js'
+import { getRelativeYears } from '#/server/services/calculator-api.js'
 
 vi.mock('@defra/hapi-tracing', async (importOriginal) => {
   const tracing = await importOriginal()
@@ -40,16 +37,14 @@ describe('#calculatorApi', () => {
   })
 
   test("Should call the API with the user's access token", async () => {
-    fetchSpy.mockResolvedValueOnce(jsonResponse([{ runId: 1 }]))
+    fetchSpy.mockResolvedValueOnce(jsonResponse([2024, 2025]))
 
-    const result = await getCalculatorRuns(2025, 'user-token')
+    const result = await getRelativeYears('user-token')
 
-    expect(result).toEqual([{ runId: 1 }])
+    expect(result).toEqual([2024, 2025])
 
     const [url, request] = fetchSpy.mock.calls[0]
-    expect(url.href).toBe(
-      'https://calculator-api.test/v1/calculatorRuns?relativeYear=2025'
-    )
+    expect(url.href).toBe('https://calculator-api.test/v1/RelativeYears')
     expect(request.headers.Authorization).toBe('Bearer user-token')
   })
 
