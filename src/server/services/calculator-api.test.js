@@ -1,7 +1,6 @@
 import { config } from '#/config/config.js'
 import { getTraceId } from '@defra/hapi-tracing'
 import {
-  checkHealth,
   getCalculatorRuns,
   getRelativeYears
 } from '#/server/services/calculator-api.js'
@@ -96,63 +95,15 @@ describe('#calculatorApi', () => {
         'Calculator API /v1/RelativeYears could not be reached (no response within 10 ms)'
       )
     })
-
-    test('Should give up waiting for the health check', async () => {
-      fetchSpy.mockImplementationOnce(neverResponds)
-
-      expect(await checkHealth()).toEqual(
-        expect.objectContaining({
-          ok: false,
-          error: 'no response within 10 ms'
-        })
-      )
-    })
-  })
-
-  test('Should report a healthy API', async () => {
-    fetchSpy.mockResolvedValueOnce(new Response('Healthy', { status: 200 }))
-
-    const result = await checkHealth()
-
-    expect(fetchSpy.mock.calls[0][0].href).toBe(
-      'https://calculator-api.test/admin/health'
-    )
-    expect(fetchSpy.mock.calls[0][1].headers).toEqual({})
-    expect(result).toEqual({
-      url: 'https://calculator-api.test/admin/health',
-      ok: true,
-      status: '200',
-      body: 'Healthy',
-      durationMs: expect.any(Number)
-    })
-  })
-
-  test('Should report an API that cannot be reached', async () => {
-    fetchSpy.mockRejectedValueOnce(
-      new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } })
-    )
-
-    expect(await checkHealth()).toEqual({
-      url: 'https://calculator-api.test/admin/health',
-      ok: false,
-      error: 'fetch failed: ECONNREFUSED',
-      durationMs: expect.any(Number)
-    })
   })
 
   test("Should pass on CDP's request ID", async () => {
     getTraceId.mockReturnValue('trace-123')
-    fetchSpy
-      .mockResolvedValueOnce(jsonResponse([]))
-      .mockResolvedValueOnce(new Response('Healthy'))
+    fetchSpy.mockResolvedValueOnce(jsonResponse([]))
 
     await getRelativeYears('user-token')
-    await checkHealth()
 
     expect(fetchSpy.mock.calls[0][1].headers['x-cdp-request-id']).toBe(
-      'trace-123'
-    )
-    expect(fetchSpy.mock.calls[1][1].headers['x-cdp-request-id']).toBe(
       'trace-123'
     )
   })

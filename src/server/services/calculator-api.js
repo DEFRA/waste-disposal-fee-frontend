@@ -81,33 +81,3 @@ export function getRelativeYears(accessToken) {
 export function getCalculatorRuns(relativeYear, accessToken) {
   return get(`v1/calculatorRuns?relativeYear=${relativeYear}`, accessToken)
 }
-
-/**
- * Calls the API's anonymous health check, to prove the frontend can reach it.
- * Never throws, the result says what happened.
- */
-export async function checkHealth() {
-  const url = apiUrl('admin/health')
-  const started = Date.now()
-
-  try {
-    const response = await fetch(url, {
-      headers: tracingHeaders(),
-      signal: timeoutSignal()
-    })
-    return {
-      url: url.href,
-      ok: response.ok,
-      status: `${response.status} ${response.statusText}`.trim(),
-      body: await response.text(),
-      durationMs: Date.now() - started
-    }
-  } catch (error) {
-    return {
-      url: url.href,
-      ok: false,
-      error: describeFetchError(error),
-      durationMs: Date.now() - started
-    }
-  }
-}

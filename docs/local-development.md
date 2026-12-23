@@ -119,10 +119,6 @@ If you regenerate the .NET certificate, run it again.
 > [!WARNING]
 > Don't use `dotnet dev-certs https --export-path` to export the certificate. On a Mac it can create a new, untrusted development certificate in your keychain instead, which the .NET apps may then start using.
 
-### Check the connection
-
-Open <https://localhost:7163/check-api-connection>. It calls the API's health check without signing in, and shows `OK` or the error.
-
 ## Running it like production
 
 ```sh

@@ -2,7 +2,6 @@ import inert from '@hapi/inert'
 
 import { dashboard } from '../routes/dashboard/index.js'
 import { auth } from '../routes/auth/index.js'
-import { checkApiConnection } from '../routes/check-api-connection/index.js'
 import { health } from '../routes/health/index.js'
 import { serveStaticFiles } from './serve-static-files.js'
 import { config } from '#/config/config.js'
@@ -17,7 +16,7 @@ export const router = {
       await server.register([health])
 
       // Application specific routes, add your own routes here
-      await server.register([auth, dashboard, checkApiConnection])
+      await server.register([auth, dashboard])
 
       // Static assets
       if (!config.get('isProduction') && !config.get('isTest')) {

@@ -107,8 +107,7 @@ To run the application in `development` mode run:
 npm run dev
 ```
 
-Then open <https://localhost:7163>. To check the app can reach the Calculator API, without signing in, open
-<https://localhost:7163/check-api-connection>.
+Then open <https://localhost:7163>.
 
 ### Production
 

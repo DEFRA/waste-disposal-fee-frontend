@@ -20,7 +20,6 @@ const REFRESH_BEFORE_EXPIRY_MS = 5 * 60 * 1000
 
 const publicPaths = new Set([
   '/health',
-  '/check-api-connection',
   '/favicon.ico',
   authPaths.signIn,
   authPaths.callback,
