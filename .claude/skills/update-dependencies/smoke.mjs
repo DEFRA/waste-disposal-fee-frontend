@@ -91,9 +91,18 @@ const skip = (url) =>
           }
         })
       ),
-      jsEnabled: await page.evaluate(() =>
-        document.body.classList.contains('govuk-frontend-supported')
-      )
+      // GOV.UK Frontend marks each component it starts with data-<module>-init
+      js: await page.evaluate(() => {
+        const components = [
+          ...document.querySelectorAll('[data-module^="govuk-"]')
+        ]
+        return {
+          components: components.length,
+          notStarted: components
+            .filter((el) => !el.hasAttribute(`data-${el.dataset.module}-init`))
+            .map((el) => el.dataset.module)
+        }
+      })
     })
 
     const links = await page
