@@ -1,9 +1,8 @@
-import * as cheerio from 'cheerio'
-
 import { createServer } from '#/server/server.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { signIn } from '#/test-helpers/sign-in.js'
 import { fakeAccessToken } from '#/test-helpers/fake-entra-id.js'
+import { parseHtml, textsOf } from '#/test-helpers/html.js'
 
 describe('#homeController', () => {
   const calculatorApi = { getRelativeYears: vi.fn() }
@@ -36,16 +35,12 @@ describe('#homeController', () => {
       headers: { cookie }
     })
 
-    const $ = cheerio.load(result)
+    const document = parseHtml(result)
     expect(statusCode).toBe(statusCodes.ok)
     expect(calculatorApi.getRelativeYears).toHaveBeenCalledWith(accessToken)
-    expect($('title').text().trim()).toBe(
-      'Home - Calculate waste disposal fees'
-    )
+    expect(document.title).toBe('Home - Calculate waste disposal fees')
     expect(
-      $('[data-testid="financial-years"] li')
-        .map((_i, li) => $(li).text())
-        .get()
+      textsOf(document.querySelectorAll('[data-testid="financial-years"] li'))
     ).toEqual(['2026-27', '2025-26'])
   })
 
