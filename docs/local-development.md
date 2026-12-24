@@ -46,21 +46,19 @@ If you run the API from source on HTTPS, also run `npm run setup:api-cert`. See 
 npm run dev
 ```
 
-Open <https://localhost:7163>. You'll be sent to Microsoft to sign in, then back to the dashboard.
+Open <https://localhost:7164>. You'll be sent to Microsoft to sign in, then back to the home page.
 
 `npm run dev` restarts when files in `src/server` or `src/config` change. Sessions are kept in memory locally, so a restart signs you out. It doesn't restart for `.env` changes or installed packages, so restart it yourself. Views (`.njk`) and client assets reload without a restart.
 
 To debug, attach a debugger to port 9229. `npm run dev` starts Node with `--inspect`. In VS Code, use **Debug: Attach to Node Process**.
 
-## Why HTTPS on port 7163
+## Why HTTPS on port 7164
 
-Entra ID only redirects back to URLs registered on the app registration. Locally we use the .NET frontend's registration, and its local redirect URI is `https://localhost:7163/signin-oidc`. So our app has to run there.
+Entra ID only redirects back to URLs registered on the app registration. Locally we use the .NET frontend's registration, and its local redirect URI is `https://localhost:7163/signin-oidc`. Entra ID ignores the port for `localhost`, so our app runs on 7164 and the .NET frontend can stay on 7163, which makes it easy to compare the two.
 
 [`development-tls.js`](../src/server/common/helpers/development-tls.js), copied from waste-obligations, makes the server use HTTPS when `NODE_ENV=development` and `certs/localhost-key.pem` exists. `npm run setup:certs` creates the certificate with mkcert, and installs mkcert's certificate authority so your browser trusts it. `certs/` is gitignored.
 
 Without the certificate, the app runs on plain HTTP, and Entra ID rejects the redirect URI.
-
-The .NET frontend also uses port 7163. Stop it before starting this app, including the `epr-calculator-frontend` container if you use `epr-local-environment`.
 
 ## Entra ID
 
@@ -93,7 +91,6 @@ The [epr-local-environment](https://github.com/DEFRA/epr-local-environment) `pay
 ```sh
 cd ../epr-local-environment
 docker compose --profile paycal up -d
-docker compose stop epr-calculator-frontend   # it uses port 7163 too
 ```
 
 The API is on plain HTTP, so there's no certificate to trust. In `.env`:
@@ -119,10 +116,6 @@ If you regenerate the .NET certificate, run it again.
 > [!WARNING]
 > Don't use `dotnet dev-certs https --export-path` to export the certificate. On a Mac it can create a new, untrusted development certificate in your keychain instead, which the .NET apps may then start using.
 
-### Check the connection
-
-Open <https://localhost:7163/check-api-connection>. It calls the API's health check without signing in, and shows `OK` or the error.
-
 ## Running it like production
 
 ```sh
@@ -133,19 +126,19 @@ This builds the client assets and runs with `NODE_ENV=production`: Redis session
 
 ## Troubleshooting
 
-| You see                                                                                               | Why, and what to do                                                                                                                                   |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ERR_INVALID_MODULE_SPECIFIER` on start-up                                                            | The wrong Node.js version. `node -v` should say v24.22.1. See [Node.js version](#nodejs-version)                                                      |
-| `sh: nodemon: command not found`                                                                      | You haven't run `npm install` in this repo. Check you're in the right repo                                                                            |
-| "Sign-in is not set up"                                                                               | `.env` is missing `ENTRA_ID_*` settings, listed on the page. Fill them in and restart                                                                 |
-| `AADSTS50011: The redirect URI … does not match`                                                      | `APP_BASE_URL` + `/signin-oidc` isn't registered on the app registration. Use `https://localhost:7163`, with a certificate from `npm run setup:certs` |
-| The redirect URI in that error starts `http://`                                                       | There's no local certificate, so the app is on HTTP. Run `npm run setup:certs` and restart                                                            |
-| Sign-in loops, or "Invalid setting - isSecure must be set to false for non-https server"              | `SESSION_COOKIE_SECURE=true` while running on HTTP. Leave it unset locally                                                                            |
-| "Sorry, there is a problem with the service", logged with `fetch failed: ECONNREFUSED`                | The API isn't running at `CALCULATOR_API_BASE_URL`                                                                                                    |
-| "Sorry, there is a problem with the service", logged with `fetch failed: DEPTH_ZERO_SELF_SIGNED_CERT` | The app doesn't trust the API's certificate. Run `npm run setup:api-cert` and restart, or use the Docker API on HTTP                                  |
-| "Sorry, there is a problem with the service", logged with `401 Unauthorized`                          | The API rejected the token: usually `ENTRA_ID_API_SCOPE` is for a different API, or the API's `AzureAd` settings are for a different tenant           |
-| "Sorry, there is a problem with the service", logged with `403 Forbidden`                             | You don't have the `SASuperUser` role                                                                                                                 |
-| `EADDRINUSE: address already in use 0.0.0.0:7163`                                                     | Something else is on port 7163, probably the .NET frontend. Stop it                                                                                   |
-| A test fails with `EADDRINUSE … 3000`                                                                 | One template test starts a real server on port 3000. Stop anything using that port                                                                    |
-| `npm warn Unknown project config "min-release-age"`                                                   | The template's `.npmrc` uses a setting from a newer npm. Harmless                                                                                     |
-| Changes to `.env` have no effect                                                                      | Restart `npm run dev`                                                                                                                                 |
+| You see                                                                                               | Why, and what to do                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ERR_INVALID_MODULE_SPECIFIER` on start-up                                                            | The wrong Node.js version. `node -v` should say v24.22.1. See [Node.js version](#nodejs-version)                                                |
+| `sh: nodemon: command not found`                                                                      | You haven't run `npm install` in this repo. Check you're in the right repo                                                                      |
+| "Sign-in is not set up"                                                                               | `.env` is missing `ENTRA_ID_*` settings, listed on the page. Fill them in and restart                                                           |
+| `AADSTS50011: The redirect URI … does not match`                                                      | `APP_BASE_URL` + `/signin-oidc` isn't registered on the app registration. Use `https://localhost` with a certificate from `npm run setup:certs` |
+| The redirect URI in that error starts `http://`                                                       | There's no local certificate, so the app is on HTTP. Run `npm run setup:certs` and restart                                                      |
+| Sign-in loops, or "Invalid setting - isSecure must be set to false for non-https server"              | `SESSION_COOKIE_SECURE=true` while running on HTTP. Leave it unset locally                                                                      |
+| "Sorry, there is a problem with the service", logged with `fetch failed: ECONNREFUSED`                | The API isn't running at `CALCULATOR_API_BASE_URL`                                                                                              |
+| "Sorry, there is a problem with the service", logged with `fetch failed: DEPTH_ZERO_SELF_SIGNED_CERT` | The app doesn't trust the API's certificate. Run `npm run setup:api-cert` and restart, or use the Docker API on HTTP                            |
+| "Sorry, there is a problem with the service", logged with `401 Unauthorized`                          | The API rejected the token: usually `ENTRA_ID_API_SCOPE` is for a different API, or the API's `AzureAd` settings are for a different tenant     |
+| "Sorry, there is a problem with the service", logged with `403 Forbidden`                             | You don't have the `SASuperUser` role                                                                                                           |
+| `EADDRINUSE: address already in use 0.0.0.0:7164`                                                     | Something else is on port 7164, probably another copy of this app. Stop it                                                                      |
+| A test fails with `EADDRINUSE … 3000`                                                                 | One template test starts a real server on port 3000. Stop anything using that port                                                              |
+| `npm warn Unknown project config "min-release-age"`                                                   | The template's `.npmrc` uses a setting from a newer npm. Harmless                                                                               |
+| Changes to `.env` have no effect                                                                      | Restart `npm run dev`                                                                                                                           |

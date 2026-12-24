@@ -18,8 +18,15 @@ import { secureContext } from '@defra/hapi-secure-context'
 import { contentSecurityPolicy } from './plugins/content-security-policy.js'
 import { metrics } from '@defra/cdp-metrics'
 import { getDevelopmentTls } from './common/helpers/development-tls.js'
+import { calculatorApi as realCalculatorApi } from './services/calculator-api.js'
 
-export async function createServer() {
+/**
+ * @param {object} [options] - tests pass stubs for the Calculator API client and the clock
+ */
+export async function createServer({
+  calculatorApi = realCalculatorApi,
+  clock = () => new Date()
+} = {}) {
   const isDevelopment = config.get('isDevelopment')
   const certsDir = path.resolve(config.get('root'), 'certs')
 
@@ -73,7 +80,8 @@ export async function createServer() {
     nunjucksConfig,
     Scooter,
     contentSecurityPolicy,
-    router // Register all the controllers/routes defined in src/server/router.js
+    // Register all the controllers/routes defined in src/server/plugins/router.js
+    { plugin: router, options: { calculatorApi, clock } }
   ])
 
   server.ext('onPreResponse', catchAll)

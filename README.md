@@ -4,7 +4,7 @@
 
 The Node.js frontend for the EPR waste disposal fees, running on the Core Delivery Platform (CDP). It will replace the .NET [epr-calculator-frontend](https://github.com/DEFRA/epr-calculator-frontend).
 
-Users sign in with Entra ID. The frontend calls the [Calculator API](https://github.com/DEFRA/epr-calculator-api) on Azure with the signed-in user's token. Today it shows the dashboard of calculation runs.
+Users sign in with Entra ID. The frontend calls the [Calculator API](https://github.com/DEFRA/epr-calculator-api) on Azure with the signed-in user's token.
 
 Built from the [CDP Node.js frontend template](https://github.com/DEFRA/cdp-node-frontend-template).
 
@@ -107,8 +107,7 @@ To run the application in `development` mode run:
 npm run dev
 ```
 
-Then open <https://localhost:7163>. To check the app can reach the Calculator API, without signing in, open
-<https://localhost:7163/check-api-connection>.
+Then open <https://localhost:7164>.
 
 ### Production
 
