@@ -1,9 +1,20 @@
 import { withTraceId } from '@defra/hapi-tracing'
 
 import { config } from '#/config/config.js'
+import { createLogger } from '#/server/common/helpers/logging/logger.js'
 
-function apiUrl(path) {
-  return new URL(path, config.get('calculatorApi.baseUrl'))
+const logger = createLogger()
+
+function apiUrl(path, query = {}) {
+  const url = new URL(path, config.get('calculatorApi.baseUrl'))
+
+  for (const [name, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null) {
+      url.searchParams.set(name, String(value))
+    }
+  }
+
+  return url
 }
 
 /**
@@ -50,29 +61,96 @@ async function fetchApi(url, options) {
  * Calls the Calculator API as the signed-in user. The API records who made
  * each change from the user's access token.
  */
-async function get(path, accessToken) {
-  const url = apiUrl(path)
-  const response = await fetchApi(url, {
+function getResponse(url, accessToken) {
+  return fetchApi(url, {
     headers: tracingHeaders({
       Accept: 'application/json',
       Authorization: `Bearer ${accessToken}`
     })
   })
+}
+
+/**
+ * @returns the API's answer, or null when it answers with an error status.
+ * The pages show that as no data rather than an error, so it is only logged.
+ * A failure to reach the API still throws.
+ */
+async function getJson(path, accessToken, query) {
+  const url = apiUrl(path, query)
+  const response = await getResponse(url, accessToken)
 
   if (!response.ok) {
-    throw new Error(
+    logger.error(
       `Calculator API GET ${url.pathname} failed (${response.status} ${response.statusText})`
     )
+    return null
   }
 
   return response.json()
 }
 
 /**
- * @returns the relative years that have runs, e.g. [2024, 2025]
+ * @returns whether the API has a non-empty list at path
  */
-export function getRelativeYears(accessToken) {
-  return get('v1/RelativeYears', accessToken)
+async function hasList(path, accessToken) {
+  const list = await getJson(path, accessToken)
+  return (list?.length ?? 0) > 0
 }
 
-export const calculatorApi = { getRelativeYears }
+/**
+ * The API leaves the offset off some timestamps, such as a run's createdAt.
+ * They're UTC, and without an offset JavaScript would read them as local time.
+ */
+function parseUtcTimestamp(timestamp) {
+  const hasOffset = /(Z|[+-]\d{2}:\d{2})$/.test(timestamp)
+  return new Date(hasOffset ? timestamp : `${timestamp}Z`)
+}
+
+/**
+ * @returns one page of the year's runs, without deleted runs, sorted
+ * 'Newest' or 'Oldest' first by when they were created. An error status gives
+ * an empty page.
+ */
+export async function getCalculatorRuns(
+  accessToken,
+  { relativeYear, pageNumber, pageSize, sort }
+) {
+  const page = await getJson('v1/calculatorRuns', accessToken, {
+    relativeYear,
+    pageNumber,
+    pageSize,
+    sort
+  })
+
+  if (!page) {
+    return { records: [], totalRecords: 0, pageNumber, pageSize }
+  }
+
+  return {
+    ...page,
+    records: page.records.map((run) => ({
+      ...run,
+      createdAt: parseUtcTimestamp(run.createdAt)
+    }))
+  }
+}
+
+/**
+ * @returns whether the year has active default parameters
+ */
+export function hasDefaultParameters(accessToken, relativeYear) {
+  return hasList(`v1/defaultParameterSetting/${relativeYear}`, accessToken)
+}
+
+/**
+ * @returns whether the year has active disposal costs
+ */
+export function hasLocalAuthorityDisposalCosts(accessToken, relativeYear) {
+  return hasList(`v1/lapcapData/${relativeYear}`, accessToken)
+}
+
+export const calculatorApi = {
+  getCalculatorRuns,
+  hasDefaultParameters,
+  hasLocalAuthorityDisposalCosts
+}

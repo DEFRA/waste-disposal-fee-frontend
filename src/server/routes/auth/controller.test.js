@@ -9,6 +9,7 @@ import {
   fakeAccessToken,
   fakeEntraIdFetch
 } from '#/test-helpers/fake-entra-id.js'
+import { stubCalculatorApi } from '#/test-helpers/stub-calculator-api.js'
 
 vi.mock('@defra/cdp-auditing')
 
@@ -21,7 +22,7 @@ function tokenRequests(fetchSpy) {
 describe('#auth', () => {
   let server
   const fetchSpy = vi.spyOn(global, 'fetch')
-  const calculatorApi = { getRelativeYears: vi.fn() }
+  const calculatorApi = stubCalculatorApi()
 
   // Entra ID settings come from the env in vitest.config.js
   beforeAll(async () => {
@@ -32,8 +33,6 @@ describe('#auth', () => {
   beforeEach(() => {
     fetchSpy.mockReset()
     fetchSpy.mockImplementation(fakeEntraIdFetch())
-    calculatorApi.getRelativeYears.mockReset()
-    calculatorApi.getRelativeYears.mockResolvedValue([])
   })
 
   afterAll(async () => {
@@ -49,7 +48,7 @@ describe('#auth', () => {
 
     expect(statusCode).toBe(statusCodes.redirect)
     expect(headers.location).toBe('/auth/sign-in')
-    expect(calculatorApi.getRelativeYears).not.toHaveBeenCalled()
+    expect(calculatorApi.getCalculatorRuns).not.toHaveBeenCalled()
   })
 
   test('Should not need sign in for the health check', async () => {
@@ -258,8 +257,9 @@ describe('#auth', () => {
         scope: 'openid profile offline_access api://calculator-api/.default'
       })
     ])
-    expect(calculatorApi.getRelativeYears).toHaveBeenCalledWith(
-      refreshedAccessToken
+    expect(calculatorApi.getCalculatorRuns).toHaveBeenCalledWith(
+      refreshedAccessToken,
+      expect.anything()
     )
   })
 

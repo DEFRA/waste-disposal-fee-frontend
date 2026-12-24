@@ -1,0 +1,15 @@
+@use "govuk-frontend" as *;
+
+// Each page sets its own spacing around the tiles, and what goes inside them.
+.app-tile-group {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tile {
+  box-sizing: border-box;
+  height: 100%;
+  padding: govuk-spacing(6);
+  border-bottom: 5px solid $govuk-border-colour;
+  background-color: govuk-colour("black", $variant: "tint-95");
+}

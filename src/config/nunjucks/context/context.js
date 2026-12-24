@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { config } from '#/config/config.js'
 import { buildAccountNavigation, buildNavigation } from './build-navigation.js'
 import { getUserSession } from '#/server/auth/entra-id.js'
+import { paths } from '#/server/common/constants/paths.js'
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
 
 const logger = createLogger()
@@ -29,7 +30,7 @@ export function context(request) {
   return {
     assetPath: `${assetPath}/assets`,
     serviceName: 'Calculate waste disposal fees',
-    serviceUrl: '/',
+    serviceUrl: paths.home,
     navigation: buildNavigation(request),
     accountNavigation: buildAccountNavigation(userName),
     getAssetPath(asset) {
