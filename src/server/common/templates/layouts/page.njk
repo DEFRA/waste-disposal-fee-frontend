@@ -1,21 +1,20 @@
 {% extends "govuk/template.njk" %}
 
 {# Import GOVUK components globally #}
-{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
-{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
 {% from "govuk/components/service-navigation/macro.njk" import govukServiceNavigation %}
 
 {# Import custom components globally #}
 {% from "csrf-field/macro.njk" import appCsrfField %}
 {% from "heading/macro.njk" import appHeading %}
 
-{% set mainClasses = "app-main-wrapper" %}
+{% set themeColor = "#00a33b" %}
+{% set mainClasses = "govuk-!-padding-top-4" %}
 
 {% block headIcons %}
-  <link rel="icon" sizes="48x48" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/images/favicon.ico") }}">
-  <link rel="icon" sizes="any" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/images/favicon.svg") }}" type="image/svg+xml" >
+  <link rel="icon" sizes="48x48" href="{{ getAssetPath("src/client/assets/images/favicon.ico") }}">
+  <link rel="icon" sizes="any" href="{{ getAssetPath("src/client/assets/images/favicon.svg") }}" type="image/svg+xml">
   <link rel="mask-icon" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/images/govuk-icon-mask.svg") }}" color="{{ themeColor }}">
-  <link rel="apple-touch-icon" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/images/govuk-icon-180.png") }}">
+  <link rel="apple-touch-icon" href="{{ getAssetPath("src/client/assets/images/apple-touch-icon.png") }}">
   <link rel="manifest" href="{{ getAssetPath("node_modules/govuk-frontend/dist/govuk/assets/manifest.json") }}">
 {% endblock %}
 
@@ -24,74 +23,18 @@
 {% endblock %}
 
 {% block header %}
-  {# govuk-frontend v6 removed serviceName from the header, it belongs in service navigation #}
-  {{ govukHeader({
-    homepageUrl: "https://www.gov.uk/",
-    classes: "app-header",
-    containerClasses: "govuk-width-container"
-  }) }}
-
-  {# The Design System puts authentication links in the service navigation's end slot #}
-  {% set accountHtml %}
-    {% if userName %}
-      <ul class="govuk-service-navigation__list">
-        <li class="govuk-service-navigation__item">
-          <span class="govuk-service-navigation__text">{{ userName }}</span>
-        </li>
-        <li class="govuk-service-navigation__item">
-          <a class="govuk-service-navigation__link" href="{{ signOutUrl }}">Sign out</a>
-        </li>
-      </ul>
-    {% endif %}
-  {% endset %}
-
-  {{ govukServiceNavigation({
-    serviceName: serviceName,
-    serviceUrl: serviceUrl,
-    navigation: navigation,
-    slots: {
-      end: { html: accountHtml, align: "inline" } if userName
-    }
-  }) }}
+  {% include "partials/header.njk" %}
+  {% include "partials/service-header.njk" %}
 {% endblock %}
 
 {% block pageTitle %}
-  {{ pageTitle }} | {{ serviceName }}
-{% endblock %}
-
-{% block beforeContent %}
-  {{ govukPhaseBanner({
-    tag: { text: "Beta" },
-    text: "This is a new service."
-  }) }}
-  {% if breadcrumbs.length > 1 %}
-    {{ govukBreadcrumbs({
-      items: breadcrumbs
-    }) }}
-  {% endif %}
-{% endblock %}
+  {{- pageTitle + " - " if pageTitle -}}{{ serviceName }}
+{%- endblock %}
 
 {% block content %}{% endblock %}
 
 {% block footer %}
-  {{ govukFooter({
-    meta: {
-      items: [
-        {
-          href: "https://www.gov.uk/help/privacy-notice",
-          text: "Privacy"
-        },
-        {
-          href: "https://www.gov.uk/help/cookies",
-          text: "Cookies"
-        },
-        {
-          href: "https://www.gov.uk/help/accessibility-statement",
-          text: "Accessibility statement"
-        }
-      ]
-    }
-  }) }}
+  {% include "partials/footer.njk" %}
 {% endblock %}
 
 {% block bodyEnd %}

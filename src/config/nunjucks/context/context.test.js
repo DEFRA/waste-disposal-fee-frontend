@@ -53,13 +53,11 @@ describe('#context', () => {
 
     expect(context(mockRequest)).toEqual({
       assetPath: '/public/assets',
-      breadcrumbs: [],
+      accountNavigation: [],
       getAssetPath: expect.any(Function),
       navigation: [],
-      serviceName: 'waste-disposal-fee-frontend',
-      serviceUrl: '/',
-      signOutUrl: '/auth/sign-out',
-      userName: undefined
+      serviceName: 'Calculate waste disposal fees',
+      serviceUrl: '/'
     })
   })
 

@@ -23,7 +23,9 @@ describe('#errors', () => {
     })
 
     expect(result).toEqual(
-      expect.stringContaining('Page not found | waste-disposal-fee-frontend')
+      expect.stringContaining(
+        '<title>Page not found - Calculate waste disposal fees</title>'
+      )
     )
     expect(result).toEqual(
       expect.stringContaining('<h1 class="govuk-heading-l">Page not found</h1>')

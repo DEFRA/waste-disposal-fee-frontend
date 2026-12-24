@@ -39,7 +39,9 @@ describe('#homeController', () => {
     const $ = cheerio.load(result)
     expect(statusCode).toBe(statusCodes.ok)
     expect(calculatorApi.getRelativeYears).toHaveBeenCalledWith(accessToken)
-    expect($('title').text().trim()).toMatch(/^Home \|/)
+    expect($('title').text().trim()).toBe(
+      'Home - Calculate waste disposal fees'
+    )
     expect(
       $('[data-testid="financial-years"] li')
         .map((_i, li) => $(li).text())
