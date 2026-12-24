@@ -10,7 +10,7 @@ describe('#buildAccountNavigation', () => {
   test('Should show who is signed in and the sign out link', () => {
     expect(buildAccountNavigation('Test User')).toEqual([
       { text: 'Test User', visuallyHiddenText: 'Signed in as ' },
-      { text: 'Sign out', href: '/auth/sign-out' }
+      { text: 'Sign out', href: '/Account/SignOut' }
     ])
   })
 

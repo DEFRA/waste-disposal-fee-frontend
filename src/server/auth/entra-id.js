@@ -8,8 +8,8 @@ const WEB_IDENTITY_TOKEN_EARLY_REFRESH_MS = 60 * 1000
 export const authPaths = {
   signIn: '/auth/sign-in',
   callback: '/signin-oidc',
-  signOut: '/auth/sign-out',
-  signedOut: '/auth/signed-out'
+  signOut: '/Account/SignOut',
+  signedOut: '/Account/SignedOut'
 }
 
 export const entraIdSettings = {

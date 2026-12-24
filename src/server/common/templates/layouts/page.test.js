@@ -76,7 +76,7 @@ describe('#pageLayout', () => {
         'Signed in as '
       )
       expect(linkByText(signOut, 'Sign out').getAttribute('href')).toBe(
-        '/auth/sign-out'
+        '/Account/SignOut'
       )
     })
 
