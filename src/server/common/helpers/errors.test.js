@@ -23,7 +23,9 @@ describe('#errors', () => {
     })
 
     expect(result).toEqual(
-      expect.stringContaining('Page not found | waste-disposal-fee-frontend')
+      expect.stringContaining(
+        '<title>Page not found - Calculate waste disposal fees</title>'
+      )
     )
     expect(result).toEqual(
       expect.stringContaining('<h1 class="govuk-heading-l">Page not found</h1>')
@@ -36,7 +38,8 @@ describe('#catchAll', () => {
   const mockErrorLogger = vi.fn()
   const mockStack = 'Mock error stack'
   const errorPage = 'error/index'
-  const mockRequest = (statusCode) => ({
+  const mockRequest = (statusCode, path = '/') => ({
+    path,
     response: {
       isBoom: true,
       stack: mockStack,
@@ -48,9 +51,11 @@ describe('#catchAll', () => {
   })
   const mockToolkitView = vi.fn()
   const mockToolkitCode = vi.fn()
+  const mockToolkitRedirect = vi.fn()
   const mockToolkit = {
     view: mockToolkitView.mockReturnThis(),
-    code: mockToolkitCode.mockReturnThis()
+    code: mockToolkitCode.mockReturnThis(),
+    redirect: mockToolkitRedirect
   }
 
   const pageNotFound = {
@@ -87,10 +92,22 @@ describe('#catchAll', () => {
     expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.serviceUnavailable)
   })
 
-  test('Should provide the "Problem with the service" page and log the error for internalServerError', () => {
+  test('Should log an unexpected error and send the user to the standard error page', () => {
     catchAll(mockRequest(statusCodes.internalServerError), mockToolkit)
 
     expect(mockErrorLogger).toHaveBeenCalledWith(mockStack)
+    expect(mockToolkitRedirect).toHaveBeenCalledWith('/StandardError')
+  })
+
+  test('Should show the "Problem with the service" page in place when the standard error page fails', () => {
+    mockToolkitRedirect.mockClear()
+
+    catchAll(
+      mockRequest(statusCodes.internalServerError, '/StandardError'),
+      mockToolkit
+    )
+
+    expect(mockToolkitRedirect).not.toHaveBeenCalled()
     expect(mockToolkitView).toHaveBeenCalledWith(
       errorPage,
       problemWithTheService

@@ -64,7 +64,7 @@ updates:
           - 'vitest'
           - 'vitest-*'
           - '@vitest/*'
-          - 'cheerio'
+          - 'jsdom'
           - '@defra/hapi-connect'
         update-types:
           - 'minor'

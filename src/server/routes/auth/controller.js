@@ -5,9 +5,8 @@ import {
   auditSignOut,
   signOutReasons
 } from '#/server/auth/audit.js'
+import { sessionKeys } from '#/server/common/constants/session-keys.js'
 import {
-  USER_SESSION_KEY,
-  RETURN_URL_KEY,
   createUserSession,
   getUserSession,
   isSafeReturnUrl,
@@ -45,12 +44,12 @@ export const callbackController = {
         .code(statusCodes.unauthorized)
     }
 
-    const returnUrl = request.yar.get(RETURN_URL_KEY, true)
+    const returnUrl = request.yar.get(sessionKeys.authReturnUrl, true)
 
     // A new session ID, so a session from before sign-in can't be reused after it
     request.yar.reset()
     const session = createUserSession(credentials)
-    request.yar.set(USER_SESSION_KEY, session)
+    request.yar.set(sessionKeys.user, session)
     auditSignIn(session)
 
     return h.redirect(isSafeReturnUrl(returnUrl) ? returnUrl : '/')
@@ -79,9 +78,6 @@ export const signOutController = {
 
 export const signedOutController = {
   handler(_request, h) {
-    return h.view('auth/signed-out', {
-      pageTitle: 'You have signed out',
-      heading: 'You have signed out'
-    })
+    return h.view('auth/signed-out', { pageTitle: 'You have signed out' })
   }
 }

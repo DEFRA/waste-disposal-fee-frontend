@@ -1,6 +1,15 @@
 import { config } from '#/config/config.js'
 import { getTraceId } from '@defra/hapi-tracing'
-import { getRelativeYears } from '#/server/services/calculator-api.js'
+import {
+  getCalculatorRuns,
+  hasDefaultParameters,
+  hasLocalAuthorityDisposalCosts
+} from '#/server/services/calculator-api.js'
+
+const mockLoggerError = vi.fn()
+vi.mock('#/server/common/helpers/logging/logger.js', () => ({
+  createLogger: () => ({ error: (...args) => mockLoggerError(...args) })
+}))
 
 vi.mock('@defra/hapi-tracing', async (importOriginal) => {
   const tracing = await importOriginal()
@@ -30,30 +39,11 @@ describe('#calculatorApi', () => {
 
   beforeEach(() => {
     fetchSpy.mockReset()
+    mockLoggerError.mockReset()
   })
 
   afterAll(() => {
     fetchSpy.mockRestore()
-  })
-
-  test("Should call the API with the user's access token", async () => {
-    fetchSpy.mockResolvedValueOnce(jsonResponse([2024, 2025]))
-
-    const result = await getRelativeYears('user-token')
-
-    expect(result).toEqual([2024, 2025])
-
-    const [url, request] = fetchSpy.mock.calls[0]
-    expect(url.href).toBe('https://calculator-api.test/v1/RelativeYears')
-    expect(request.headers.Authorization).toBe('Bearer user-token')
-  })
-
-  test('Should throw when the API call fails', async () => {
-    fetchSpy.mockResolvedValueOnce(jsonResponse({}, 403))
-
-    await expect(getRelativeYears('user-token')).rejects.toThrow(
-      'Calculator API GET /v1/RelativeYears failed (403'
-    )
   })
 
   test('Should say why the API could not be reached', async () => {
@@ -63,8 +53,8 @@ describe('#calculatorApi', () => {
       })
     )
 
-    await expect(getRelativeYears('user-token')).rejects.toThrow(
-      'Calculator API /v1/RelativeYears could not be reached (fetch failed: DEPTH_ZERO_SELF_SIGNED_CERT)'
+    await expect(hasDefaultParameters('user-token', 2026)).rejects.toThrow(
+      'Calculator API /v1/defaultParameterSetting/2026 could not be reached (fetch failed: DEPTH_ZERO_SELF_SIGNED_CERT)'
     )
   })
 
@@ -86,8 +76,8 @@ describe('#calculatorApi', () => {
     test('Should give up waiting for the API', async () => {
       fetchSpy.mockImplementationOnce(neverResponds)
 
-      await expect(getRelativeYears('user-token')).rejects.toThrow(
-        'Calculator API /v1/RelativeYears could not be reached (no response within 10 ms)'
+      await expect(hasDefaultParameters('user-token', 2026)).rejects.toThrow(
+        'Calculator API /v1/defaultParameterSetting/2026 could not be reached (no response within 10 ms)'
       )
     })
   })
@@ -96,10 +86,175 @@ describe('#calculatorApi', () => {
     getTraceId.mockReturnValue('trace-123')
     fetchSpy.mockResolvedValueOnce(jsonResponse([]))
 
-    await getRelativeYears('user-token')
+    await hasDefaultParameters('user-token', 2026)
 
     expect(fetchSpy.mock.calls[0][1].headers['x-cdp-request-id']).toBe(
       'trace-123'
+    )
+  })
+
+  describe('#getCalculatorRuns', () => {
+    const query = {
+      relativeYear: 2026,
+      pageNumber: 2,
+      pageSize: 25,
+      sort: 'Oldest'
+    }
+
+    function runsPage(records) {
+      return {
+        records,
+        totalRecords: 30,
+        pageNumber: 2,
+        pageSize: 25
+      }
+    }
+
+    function run(fields) {
+      return {
+        runId: 101,
+        runClassification: 'Initial',
+        relativeYear: 2026,
+        runName: 'April run',
+        createdAt: '2026-04-02T09:05:00Z',
+        createdBy: 'Test User',
+        runStatus: 'Completed',
+        ...fields
+      }
+    }
+
+    test("Should ask for the year's page of runs in the chosen order", async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse(runsPage([])))
+
+      await getCalculatorRuns('user-token', query)
+
+      const [url, request] = fetchSpy.mock.calls[0]
+      expect(url.href).toBe(
+        'https://calculator-api.test/v1/calculatorRuns?relativeYear=2026&pageNumber=2&pageSize=25&sort=Oldest'
+      )
+      expect(request.headers.Authorization).toBe('Bearer user-token')
+    })
+
+    test('Should leave out a query value it is not given', async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse(runsPage([])))
+
+      await getCalculatorRuns('user-token', { ...query, sort: undefined })
+
+      const [url] = fetchSpy.mock.calls[0]
+      expect(url.searchParams.has('sort')).toBe(false)
+    })
+
+    test('Should return the page with its totals', async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse(runsPage([run()])))
+
+      const page = await getCalculatorRuns('user-token', query)
+
+      expect(page).toEqual({
+        records: [run({ createdAt: new Date(Date.UTC(2026, 3, 2, 9, 5)) })],
+        totalRecords: 30,
+        pageNumber: 2,
+        pageSize: 25
+      })
+    })
+
+    // Tests run in UTC, where an offset-less time reads as UTC anyway, so
+    // these run in the image's zone.
+    beforeEach(() => {
+      vi.stubEnv('TZ', 'Europe/London')
+    })
+
+    afterEach(() => {
+      vi.unstubAllEnvs()
+    })
+
+    test.each([
+      [
+        'without an offset, as UTC',
+        '2026-07-01T09:05:00.123',
+        '2026-07-01T09:05:00.123Z'
+      ],
+      ['in UTC', '2026-07-01T09:05:00Z', '2026-07-01T09:05:00.000Z'],
+      [
+        'with an offset',
+        '2026-07-01T10:05:00+01:00',
+        '2026-07-01T09:05:00.000Z'
+      ]
+    ])(
+      'Should read a run created time %s',
+      async (_case, createdAt, expected) => {
+        fetchSpy.mockResolvedValueOnce(
+          jsonResponse(runsPage([run({ createdAt })]))
+        )
+
+        const page = await getCalculatorRuns('user-token', query)
+
+        expect(page.records[0].createdAt.toISOString()).toBe(expected)
+      }
+    )
+
+    test('Should give an empty page, and log why, when the API answers with an error', async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse({}, 500))
+
+      await expect(getCalculatorRuns('user-token', query)).resolves.toEqual({
+        records: [],
+        totalRecords: 0,
+        pageNumber: 2,
+        pageSize: 25
+      })
+      expect(mockLoggerError).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'Calculator API GET /v1/calculatorRuns failed (500'
+        )
+      )
+    })
+  })
+
+  describe.each([
+    {
+      name: 'hasDefaultParameters',
+      hasList: hasDefaultParameters,
+      path: '/v1/defaultParameterSetting/2026'
+    },
+    {
+      name: 'hasLocalAuthorityDisposalCosts',
+      hasList: hasLocalAuthorityDisposalCosts,
+      path: '/v1/lapcapData/2026'
+    }
+  ])('#$name', ({ hasList, path }) => {
+    test("Should ask for the year's list as the user", async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse([]))
+
+      await hasList('user-token', 2026)
+
+      const [url, request] = fetchSpy.mock.calls[0]
+      expect(url.href).toBe(`https://calculator-api.test${path}`)
+      expect(request.headers.Authorization).toBe('Bearer user-token')
+    })
+
+    test('Should say yes when the year has a list', async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse([{ parameterValue: 1 }]))
+
+      await expect(hasList('user-token', 2026)).resolves.toBe(true)
+    })
+
+    test('Should say no when the list is empty', async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse([]))
+
+      await expect(hasList('user-token', 2026)).resolves.toBe(false)
+    })
+
+    test.each([400, 401, 403, 404, 500, 503])(
+      'Should say no, and log why, when the API answers %i',
+      async (status) => {
+        fetchSpy.mockResolvedValueOnce(jsonResponse({}, status))
+
+        await expect(hasList('user-token', 2026)).resolves.toBe(false)
+        expect(mockLoggerError).toHaveBeenCalledWith(
+          expect.stringContaining(
+            `Calculator API GET ${path} failed (${status}`
+          )
+        )
+      }
     )
   })
 })

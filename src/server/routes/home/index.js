@@ -1,3 +1,4 @@
+import { paths } from '#/server/common/constants/paths.js'
 import { homeController } from './controller.js'
 
 /**
@@ -10,7 +11,7 @@ export const home = {
     register(server, { calculatorApi, clock }) {
       server.route({
         method: 'GET',
-        path: '/',
+        path: paths.home,
         ...homeController({ calculatorApi, clock })
       })
     }

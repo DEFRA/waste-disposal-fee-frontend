@@ -2,8 +2,8 @@ import { hapiAuthOidcPlugin } from '@defra/hapi-auth-oidc'
 
 import { config } from '#/config/config.js'
 import { auditSignOut, signOutReasons } from '#/server/auth/audit.js'
+import { sessionKeys } from '#/server/common/constants/session-keys.js'
 import {
-  USER_SESSION_KEY,
   authPaths,
   entraIdAuthProvider,
   entraIdDiscoveryUri,
@@ -12,8 +12,7 @@ import {
   isEntraIdConfigured,
   isSafeReturnUrl,
   missingEntraIdSettings,
-  updateUserSession,
-  RETURN_URL_KEY
+  updateUserSession
 } from '#/server/auth/entra-id.js'
 
 const REFRESH_BEFORE_EXPIRY_MS = 5 * 60 * 1000
@@ -34,7 +33,7 @@ function isPublicPath(path) {
 function redirectToSignIn(request, h) {
   const returnUrl = `${request.path}${request.url.search}`
   if (isSafeReturnUrl(returnUrl)) {
-    request.yar.set(RETURN_URL_KEY, returnUrl)
+    request.yar.set(sessionKeys.authReturnUrl, returnUrl)
   }
 
   return h.redirect(authPaths.signIn).takeover()
@@ -57,7 +56,7 @@ async function requireSignedInUser(request, h) {
   try {
     const { token, refreshed } = await request.ensureValidToken(session)
     if (refreshed) {
-      request.yar.set(USER_SESSION_KEY, updateUserSession(session, token))
+      request.yar.set(sessionKeys.user, updateUserSession(session, token))
     }
   } catch (error) {
     request.logger.warn(error, 'Signing user out, token refresh failed')

@@ -9,6 +9,8 @@ import {
   fakeAccessToken,
   fakeEntraIdFetch
 } from '#/test-helpers/fake-entra-id.js'
+import { stubCalculatorApi } from '#/test-helpers/stub-calculator-api.js'
+import { linkByText, parseHtml, textOf } from '#/test-helpers/html.js'
 
 vi.mock('@defra/cdp-auditing')
 
@@ -21,7 +23,7 @@ function tokenRequests(fetchSpy) {
 describe('#auth', () => {
   let server
   const fetchSpy = vi.spyOn(global, 'fetch')
-  const calculatorApi = { getRelativeYears: vi.fn() }
+  const calculatorApi = stubCalculatorApi()
 
   // Entra ID settings come from the env in vitest.config.js
   beforeAll(async () => {
@@ -32,8 +34,6 @@ describe('#auth', () => {
   beforeEach(() => {
     fetchSpy.mockReset()
     fetchSpy.mockImplementation(fakeEntraIdFetch())
-    calculatorApi.getRelativeYears.mockReset()
-    calculatorApi.getRelativeYears.mockResolvedValue([])
   })
 
   afterAll(async () => {
@@ -49,7 +49,7 @@ describe('#auth', () => {
 
     expect(statusCode).toBe(statusCodes.redirect)
     expect(headers.location).toBe('/auth/sign-in')
-    expect(calculatorApi.getRelativeYears).not.toHaveBeenCalled()
+    expect(calculatorApi.getCalculatorRuns).not.toHaveBeenCalled()
   })
 
   test('Should not need sign in for the health check', async () => {
@@ -194,13 +194,13 @@ describe('#auth', () => {
 
     const signOut = await server.inject({
       method: 'GET',
-      url: '/auth/sign-out',
+      url: '/Account/SignOut',
       headers: { cookie }
     })
 
     expect(signOut.statusCode).toBe(statusCodes.redirect)
     expect(signOut.headers.location).toBe(
-      'https://login.test/tenant-id/oauth2/v2.0/logout?post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Fsigned-out'
+      'https://login.test/tenant-id/oauth2/v2.0/logout?post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A3000%2FAccount%2FSignedOut'
     )
     expect(audit).toHaveBeenCalledWith(
       {
@@ -222,11 +222,22 @@ describe('#auth', () => {
   test('Should show the signed out page without signing in', async () => {
     const { statusCode, result } = await server.inject({
       method: 'GET',
-      url: '/auth/signed-out'
+      url: '/Account/SignedOut'
     })
 
+    const document = parseHtml(result)
+
     expect(statusCode).toBe(statusCodes.ok)
-    expect(result).toEqual(expect.stringContaining('You have signed out'))
+    expect(document.title).toBe(
+      'You have signed out - Calculate waste disposal fees'
+    )
+    expect(textOf(document.querySelector('h1'))).toBe('You have signed out')
+    expect(textOf(document.querySelector('main'))).toContain(
+      'Sign in again to continue.'
+    )
+    const signInButton = linkByText(document, 'Sign in')
+    expect(signInButton.getAttribute('href')).toBe('/')
+    expect(signInButton.getAttribute('role')).toBe('button')
   })
 
   test('Should refresh an access token that is about to expire', async () => {
@@ -258,8 +269,9 @@ describe('#auth', () => {
         scope: 'openid profile offline_access api://calculator-api/.default'
       })
     ])
-    expect(calculatorApi.getRelativeYears).toHaveBeenCalledWith(
-      refreshedAccessToken
+    expect(calculatorApi.getCalculatorRuns).toHaveBeenCalledWith(
+      refreshedAccessToken,
+      expect.anything()
     )
   })
 

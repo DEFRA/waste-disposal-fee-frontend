@@ -1,4 +1,16 @@
+// Defra branding for a service off GOV.UK: Arial rather than GDS Transport,
+// Defra green as the brand colour, and a white page behind the footer.
+@use "brand" as *;
+
 @forward 'pkg:govuk-frontend' with (
   $govuk-assets-path: '../../../node_modules/govuk-frontend/dist/govuk/assets/',
-  $govuk-global-styles: true
+  $govuk-global-styles: true,
+  $govuk-font-family: (
+    arial,
+    sans-serif
+  ),
+  $govuk-functional-colours: (
+    brand: $app-brand-colour,
+    template-background: #ffffff
+  )
 );

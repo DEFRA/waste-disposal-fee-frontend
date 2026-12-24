@@ -1,0 +1,232 @@
+@use "sass:color";
+@use "sass:math";
+@use "govuk-frontend" as *;
+@use "brand" as *;
+
+// The Defra internal look for the header, service navigation and footer. The
+// standards allow overriding govuk- classes only for this look, and only in
+// this file, so every such override is here.
+
+// Header
+
+.app-header {
+  border-bottom: 8px solid govuk-functional-colour(brand);
+  background-color: govuk-colour("white");
+}
+
+.app-header__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: 100%;
+  padding-top: govuk-spacing(3);
+  padding-bottom: govuk-spacing(3);
+  gap: govuk-spacing(4);
+
+  // 18px + the 38px two-line name + 18px makes a 74px band
+  @include govuk-media-query($from: tablet) {
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+}
+
+.app-header__logo {
+  flex-shrink: 0;
+}
+
+// The Defra lock-up: a green keyline, the crest, then the department's name
+.app-header__organisation {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding-left: 54px; // 8px gap, 36px crest, 10px gap
+  border-left: 2px solid govuk-functional-colour(brand);
+  color: govuk-functional-colour(text);
+  line-height: 1;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 8px;
+    width: 36px;
+    height: 34px;
+    background: govuk-image-url("govuk-crest.svg") no-repeat 50% 0 / auto 34px;
+  }
+
+  @supports ((-webkit-mask-position: initial) or (mask-position: initial)) {
+    &::before {
+      background: currentcolor;
+      mask: govuk-image-url("govuk-crest.svg") no-repeat 50% 0 / auto 34px;
+    }
+
+    @media screen and (forced-colors: active) {
+      &::before {
+        background: linktext;
+      }
+    }
+  }
+}
+
+// Service navigation: GOV.UK service navigation in a light green band, with
+// the account menu on the right.
+
+$app-service-header-background: color.mix($app-brand-colour, #ffffff, 8%);
+// GOV.UK green, which is 4.9:1 on the band
+$app-service-header-link: govuk-colour("green");
+// Shaded 40% towards black, as govuk-frontend does for hover
+$app-service-header-link-hover: color.mix(#000000, govuk-colour("green"), 40%);
+
+.app-service-header {
+  .govuk-service-navigation {
+    margin-bottom: 0;
+    border: 0;
+    background-color: $app-service-header-background;
+  }
+
+  // The service name and the account menu share one row
+  .govuk-service-navigation > .govuk-width-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: govuk-spacing(2) govuk-spacing(4);
+  }
+
+  .govuk-service-navigation__container {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .govuk-service-navigation__link:not(:hover):not(:focus),
+  .govuk-service-navigation__toggle:not(:hover):not(:focus),
+  .govuk-service-navigation__text,
+  .defra-internal-account-menu .govuk-link:not(:hover):not(:focus) {
+    color: $app-service-header-link;
+  }
+
+  .govuk-service-navigation__link:hover,
+  .govuk-service-navigation__toggle:hover,
+  .defra-internal-account-menu .govuk-link:hover {
+    color: $app-service-header-link-hover;
+  }
+
+  .govuk-service-navigation__item {
+    border-color: $app-service-header-link;
+  }
+
+  // govuk-frontend pads the service name 15px: 14px + the 29px line + 14px makes a 57px band
+  @include govuk-media-query($from: tablet) {
+    .govuk-service-navigation__service-name {
+      padding-top: 14px;
+      padding-bottom: 14px;
+    }
+  }
+}
+
+.app-service-header__account {
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+  padding: govuk-spacing(2) 0 govuk-spacing(3);
+  @include govuk-typography-common;
+  // 14px on mobile and 16px from tablet. govuk-frontend's type scale keeps
+  // 16px at every size, so the sizes are set here.
+  font-size: 0.875rem;
+  line-height: math.div(16, 14);
+
+  @include govuk-media-query($from: tablet) {
+    padding: govuk-spacing(3) 0;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+}
+
+.defra-internal-account-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+  }
+
+  li + li::before {
+    content: "|";
+    margin: 0 govuk-spacing(2);
+    color: govuk-functional-colour(text);
+  }
+}
+
+// Footer: govuk-frontend's govuk-footer__meta, __licence and __copyright-logo
+// classes give the GOV.UK footer's layout. The colours, the padding, the links
+// row's type size and the footer's place at the foot of the window are Defra's.
+
+$app-footer-background: #f4f8fb;
+$app-footer-border: #4c9456;
+$app-footer-link: #3b3b3b;
+$app-footer-crest: #7b8385;
+
+// Keep the footer at the bottom of the window on short pages
+body:has(> .app-footer) {
+  min-height: 100vh;
+}
+
+body:has(> .app-footer) > .app-footer {
+  position: sticky;
+  top: 100vh;
+}
+
+.app-footer {
+  padding-top: govuk-spacing(4);
+  padding-bottom: govuk-spacing(4);
+  border-top: 10px solid $app-footer-border;
+  background-color: $app-footer-background;
+
+  @include govuk-media-query($from: tablet) {
+    padding-top: 31px;
+    padding-bottom: 16px;
+
+    // govuk-frontend spaces each column for when they stack on mobile
+    .govuk-footer__meta-item {
+      margin-bottom: 0;
+    }
+  }
+
+  // The links row: 16px text on a 20px line, like the licence line
+  .govuk-footer__inline-list {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  // govuk-frontend draws the crest in the link colour; give it its own
+  @supports ((-webkit-mask-position: initial) or (mask-position: initial)) {
+    .govuk-footer__copyright-logo::before {
+      background: $app-footer-crest;
+    }
+
+    @media screen and (forced-colors: active) {
+      .govuk-footer__copyright-logo::before {
+        background: linktext;
+      }
+    }
+  }
+}
+
+// With govuk-link, which gives the underline, hover and focus styles
+.app-footer__link {
+  &:link,
+  &:visited,
+  &:hover,
+  &:active {
+    color: $app-footer-link;
+  }
+
+  &:focus {
+    color: govuk-functional-colour(focus-text);
+  }
+}

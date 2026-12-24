@@ -1,3 +1,4 @@
+import { paths } from '../constants/paths.js'
 import { statusCodes } from '../constants/status-codes.js'
 
 /**
@@ -47,6 +48,15 @@ export function catchAll(request, h) {
 
   if (statusCode >= statusCodes.internalServerError) {
     request.logger.error(response?.stack)
+  }
+
+  // An unexpected error sends the user to the standard error page, unless
+  // that page is what failed.
+  if (
+    statusCode === statusCodes.internalServerError &&
+    request.path !== paths.standardError
+  ) {
+    return h.redirect(paths.standardError)
   }
 
   return h

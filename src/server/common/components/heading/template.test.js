@@ -1,30 +1,27 @@
 import { renderComponent } from '#/test-helpers/component-helpers.js'
+import { textOf } from '#/test-helpers/html.js'
 
 describe('Heading Component', () => {
-  let $heading
+  test('Should show the heading', () => {
+    const document = renderComponent('heading', { text: 'Services' })
 
-  describe('With caption', () => {
-    beforeEach(() => {
-      $heading = renderComponent('heading', {
-        text: 'Services',
-        caption: 'A page showing available services'
-      })
+    expect(textOf(document.querySelector('h1'))).toBe('Services')
+  })
+
+  test('Should show the caption under the heading', () => {
+    const document = renderComponent('heading', {
+      text: 'Services',
+      caption: 'A page showing available services'
     })
 
-    test('Should render app heading component', () => {
-      expect($heading('[data-testid="app-heading"]')).toHaveLength(1)
-    })
+    expect(textOf(document.querySelector('h1').nextElementSibling)).toBe(
+      'A page showing available services'
+    )
+  })
 
-    test('Should contain expected heading', () => {
-      expect($heading('[data-testid="app-heading-title"]').text().trim()).toBe(
-        'Services'
-      )
-    })
+  test('Should show no caption when there is none', () => {
+    const document = renderComponent('heading', { text: 'Services' })
 
-    test('Should have expected heading caption', () => {
-      expect(
-        $heading('[data-testid="app-heading-caption"]').text().trim()
-      ).toBe('A page showing available services')
-    })
+    expect(document.querySelector('h1').nextElementSibling).toBeNull()
   })
 })

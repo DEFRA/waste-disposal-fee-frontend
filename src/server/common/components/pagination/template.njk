@@ -1,0 +1,34 @@
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+
+{% if params.pages or params.pageSizes %}
+  <div class="app-pagination">
+    {% if params.pages %}
+      {{ govukPagination(params.pages) }}
+    {% endif %}
+
+    {% if params.pageSizes %}
+      <div class="govuk-body govuk-!-margin-bottom-0 app-pagination__page-size">
+        <span>Items per page:</span>
+        <ul class="app-pagination__page-size-list">
+          {% for item in params.pageSizes %}
+            <li>
+              {% if item.current %}
+                <strong>{{ item.size }}</strong>
+              {% else %}
+                <a class="govuk-link govuk-link--no-visited-state" href="{{ item.href }}" aria-label="Show {{ item.size }} items per page">{{ item.size }}</a>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+
+<p class="govuk-body govuk-!-margin-top-3">
+  {% if params.total == 1 %}
+    Showing 1 result
+  {% else %}
+    Showing {{ params.start | formatNumber }} to {{ params.end | formatNumber }} of {{ params.total | formatNumber }} results
+  {% endif %}
+</p>

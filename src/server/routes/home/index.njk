@@ -1,14 +1,123 @@
 {% extends 'layouts/page.njk' %}
 
 {% block content %}
-  {{ appHeading({
-    text: heading
-  }) }}
+  {% macro runTag(tag, id) %}
+    {{- govukTag({ text: tag.text, classes: tag.classes, attributes: { id: id } }) -}}
+  {% endmacro %}
 
-  <h2 class="govuk-heading-m">Financial years</h2>
-  <ul class="govuk-list" data-testid="financial-years">
-    {% for year in financialYears %}
-      <li>{{ year }}</li>
-    {% endfor %}
-  </ul>
+  {{ appUserNav({ financialYear: financialYear }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-xl">{{ pageTitle }}</h1>
+      <h2 class="govuk-heading-l">Run a new calculation</h2>
+
+      <div class="govuk-grid-row app-tile-group app-tile-group--home">
+        <div class="govuk-grid-column-one-third">
+          {% call appTile({ id: "default-parameters-tile" }) %}
+            <h3 class="govuk-heading-m">Default parameters</h3>
+            <div class="tile__footer">
+              {% if hasDefaultParameters %}
+                <p class="govuk-body"><a href="{{ paths.viewDefaultParameters }}" class="govuk-link govuk-link--no-visited-state">View and update default parameters</a></p>
+              {% else %}
+                <p class="govuk-body">No default parameters are currently set for this financial year.</p>
+                <p class="govuk-body"><a href="{{ paths.defaultParametersUploadFile }}" class="govuk-link govuk-link--no-visited-state">Set default parameters</a></p>
+              {% endif %}
+            </div>
+          {% endcall %}
+        </div>
+        <div class="govuk-grid-column-one-third">
+          {% call appTile({ id: "disposal-costs-tile" }) %}
+            <h3 class="govuk-heading-m">Manage local authority disposal costs</h3>
+            <div class="tile__footer">
+              {% if hasLocalAuthorityDisposalCosts %}
+                <p class="govuk-body"><a href="{{ paths.viewLocalAuthorityDisposalCosts }}" class="govuk-link govuk-link--no-visited-state">View and update default disposal costs</a></p>
+              {% else %}
+                <p class="govuk-body">No local authority disposal costs have been set</p>
+                <p class="govuk-body"><a href="{{ paths.localAuthorityUploadFile }}" class="govuk-link govuk-link--no-visited-state">Set the disposal costs</a></p>
+              {% endif %}
+            </div>
+          {% endcall %}
+        </div>
+        <div class="govuk-grid-column-one-third">
+          {% call appTile({ id: "run-calculation-tile" }) %}
+            <h3 class="govuk-heading-m">Run a waste disposal fee calculation</h3>
+            <div class="tile__footer">
+              {% if canRunCalculation %}
+                <p class="govuk-body"><a href="{{ paths.runANewCalculation }}" class="govuk-link govuk-link--no-visited-state">Run a calculation</a></p>
+              {% else %}
+                <p class="govuk-body">Set default parameters and local authority disposal costs before running a calculation.</p>
+              {% endif %}
+            </div>
+          {% endcall %}
+        </div>
+      </div>
+
+      {% if pagination.total > 0 %}
+        <form method="get" action="{{ paths.home }}" novalidate>
+          <input type="hidden" name="pageSize" value="{{ pageSize }}">
+          <div class="govuk-form-group">
+            <label class="govuk-label" for="sort">Sort by</label>
+            {#- The label is outside govukSelect, so the select and its button can sit side by side under it -#}
+            <div class="app-runs-sort__controls">
+              {{ govukSelect({
+                id: "sort",
+                name: "sort",
+                items: [
+                  { value: "Newest", text: "Newest first", selected: sort == "Newest" },
+                  { value: "Oldest", text: "Oldest first", selected: sort == "Oldest" }
+                ],
+                formGroup: { classes: "govuk-!-margin-bottom-0" }
+              }) }}
+              {{ govukButton({
+                text: "Apply sort",
+                type: "submit",
+                classes: "govuk-button--secondary govuk-!-margin-bottom-0"
+              }) }}
+            </div>
+          </div>
+        </form>
+
+        {% set rows = [] %}
+        {% for run in runs %}
+          {% set nameHtml %}
+            {%- if run.href -%}
+              <a href="{{ run.href }}" class="govuk-link govuk-link--no-visited-state">{{ run.name }}</a>
+            {%- else -%}
+              {{ run.name }}
+            {%- endif -%}
+          {% endset %}
+          {% set rows = (rows.push([
+            { html: runTag(run.classification, "run-" + run.runId + "-classification") },
+            { html: nameHtml, classes: "runs-table__name" },
+            { text: run.runId, classes: "app-nowrap" },
+            { text: run.createdAt | formatNumericDateTime, classes: "app-nowrap" },
+            { text: run.createdBy },
+            { html: runTag(run.status, "run-" + run.runId + "-status") if run.status else "" }
+          ]), rows) %}
+        {% endfor %}
+
+        {{ govukTable({
+          classes: "runs-table",
+          attributes: { id: "runs-table" },
+          caption: "Calculations for " + financialYear,
+          captionClasses: "govuk-visually-hidden",
+          head: [
+            { text: "Classification" },
+            { text: "Name" },
+            { text: "Calculation ID", classes: "app-nowrap" },
+            { text: "Run date and time", classes: "app-nowrap" },
+            { text: "Run by" },
+            { text: "Status" }
+          ],
+          rows: rows
+        }) }}
+
+        {{ appPagination(pagination) }}
+      {% else %}
+        <h2 class="govuk-heading-l">There are no calculations for {{ financialYear }}</h2>
+        <p class="govuk-body">When you run a waste disposal fee calculation, it will appear here.</p>
+      {% endif %}
+    </div>
+  </div>
 {% endblock %}

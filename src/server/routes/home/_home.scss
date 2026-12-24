@@ -1,0 +1,67 @@
+@use "govuk-frontend" as *;
+
+// Each tile's links sit at its foot, so they line up across the row.
+.app-tile-group--home {
+  margin-bottom: govuk-spacing(4);
+
+  > [class*="govuk-grid-column-"] {
+    margin-bottom: govuk-spacing(4);
+  }
+
+  @include govuk-media-query($from: tablet) {
+    margin-bottom: govuk-spacing(7);
+
+    > [class*="govuk-grid-column-"] {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.app-tile-group--home .tile {
+  display: flex;
+  flex-direction: column;
+}
+
+.tile__footer {
+  margin-top: auto;
+
+  .govuk-body:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.app-runs-sort__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: govuk-spacing(3);
+}
+
+// Spacing from the design spec: 10px above and below header cells, 5px in
+// body rows and 10px between columns.
+.runs-table {
+  .govuk-table__header {
+    padding: govuk-spacing(2) govuk-spacing(2) govuk-spacing(2) 0;
+  }
+
+  .govuk-table__cell {
+    padding: govuk-spacing(1) govuk-spacing(2) govuk-spacing(1) 0;
+  }
+
+  .govuk-table__header:last-child,
+  .govuk-table__cell:last-child {
+    padding-right: 0;
+  }
+
+  // No negative margins, so rows keep the height in the design spec
+  .govuk-tag {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 5px 8px 4px;
+    font-size: 1rem;
+  }
+}
+
+.runs-table__name {
+  overflow-wrap: anywhere;
+}

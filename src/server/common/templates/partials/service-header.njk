@@ -1,0 +1,28 @@
+{#- Who is signed in and the way out, on the right of the green band -#}
+{% set accountMenu %}
+  {%- if accountNavigation | length -%}
+    <div class="app-service-header__account">
+      <ul class="defra-internal-account-menu" id="account-menu">
+        {%- for item in accountNavigation %}
+          <li>
+            {%- if item.href -%}
+              <a href="{{ item.href }}" class="govuk-link govuk-link--no-visited-state govuk-link--no-underline">{{ item.text }}</a>
+            {%- else -%}
+              {%- if item.visuallyHiddenText %}<span class="govuk-visually-hidden">{{ item.visuallyHiddenText }}</span>{% endif -%}
+              {{ item.text }}
+            {%- endif -%}
+          </li>
+        {%- endfor %}
+      </ul>
+    </div>
+  {%- endif -%}
+{% endset %}
+
+<div class="app-service-header">
+  {{ govukServiceNavigation({
+    serviceName: serviceName,
+    serviceUrl: serviceUrl,
+    navigation: navigation,
+    slots: { end: accountMenu }
+  }) }}
+</div>
