@@ -4,6 +4,7 @@
  */
 export const paths = {
   home: '/',
+  standardError: '/StandardError',
   changeFinancialYear: '/ChangeFinancialYear',
   viewDefaultParameters: '/ViewDefaultParameters',
   defaultParametersUploadFile: '/DefaultParametersUploadFile',

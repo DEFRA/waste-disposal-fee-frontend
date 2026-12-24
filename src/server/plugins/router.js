@@ -3,6 +3,7 @@ import inert from '@hapi/inert'
 import { auth } from '../routes/auth/index.js'
 import { health } from '../routes/health/index.js'
 import { home } from '../routes/home/index.js'
+import { standardError } from '../routes/standard-error/index.js'
 import { serveStaticFiles } from './serve-static-files.js'
 import { config } from '#/config/config.js'
 
@@ -18,7 +19,8 @@ export const router = {
       // Application specific routes, add your own routes here
       await server.register([
         auth,
-        { plugin: home, options: { calculatorApi, clock } }
+        { plugin: home, options: { calculatorApi, clock } },
+        standardError
       ])
 
       // Static assets

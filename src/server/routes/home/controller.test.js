@@ -276,17 +276,16 @@ describe('#homeController', () => {
     })
   })
 
-  test('Should show the problem with the service page when the Calculator API cannot be reached', async () => {
+  test('Should send the user to the standard error page when the Calculator API cannot be reached', async () => {
     calculatorApi.getCalculatorRuns.mockRejectedValue(
       new Error(
         'Calculator API /v1/calculatorRuns could not be reached (fetch failed: ECONNREFUSED)'
       )
     )
 
-    const { result, statusCode } = await getHomePage()
+    const { headers, statusCode } = await getHomePage()
 
-    expect(statusCode).toBe(statusCodes.internalServerError)
-    expect(result).toContain('Sorry, there is a problem with the service')
-    expect(result).not.toContain('ECONNREFUSED')
+    expect(statusCode).toBe(statusCodes.redirect)
+    expect(headers.location).toBe('/StandardError')
   })
 })

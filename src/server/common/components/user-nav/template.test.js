@@ -14,4 +14,11 @@ describe('User nav Component', () => {
       linkByText(document, 'Change financial year').getAttribute('href')
     ).toBe('/ChangeFinancialYear')
   })
+
+  test('Should show a back link instead, when given one', () => {
+    const document = renderComponent('user-nav', { backLink: '/' })
+
+    expect(textOf(document.body)).toBe('Back')
+    expect(linkByText(document, 'Back').getAttribute('href')).toBe('/')
+  })
 })
