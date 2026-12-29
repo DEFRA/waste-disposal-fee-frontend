@@ -2,8 +2,10 @@ import { config } from '#/config/config.js'
 import { getTraceId } from '@defra/hapi-tracing'
 import {
   getCalculatorRuns,
+  getDefaultParameters,
   hasDefaultParameters,
-  hasLocalAuthorityDisposalCosts
+  hasLocalAuthorityDisposalCosts,
+  saveDefaultParameters
 } from '#/server/services/calculator-api.js'
 
 const mockLoggerError = vi.fn()
@@ -256,5 +258,122 @@ describe('#calculatorApi', () => {
         )
       }
     )
+  })
+
+  describe('#getDefaultParameters', () => {
+    function parameter(fields) {
+      return {
+        id: 1,
+        relativeYear: 2026,
+        effectiveFrom: '2026-11-26T16:18:00',
+        effectiveTo: null,
+        createdBy: 'Test User',
+        createdAt: '2026-11-26T16:18:00',
+        defaultParameterSettingMasterId: 7,
+        parameterUniqueRef: 'COMC-AL',
+        parameterType: 'Communication costs by material',
+        parameterCategory: 'Aluminium',
+        parameterValue: '2870.000',
+        ...fields
+      }
+    }
+
+    test("Should ask for the year's parameters as the user", async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse([parameter()]))
+
+      await getDefaultParameters('user-token', 2026)
+
+      const [url, request] = fetchSpy.mock.calls[0]
+      expect(url.href).toBe(
+        'https://calculator-api.test/v1/defaultParameterSetting/2026'
+      )
+      expect(request.headers.Authorization).toBe('Bearer user-token')
+    })
+
+    test('Should return the parameters, reading createdAt as UTC', async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse([parameter()]))
+
+      const parameters = await getDefaultParameters('user-token', 2026)
+
+      expect(parameters).toEqual([
+        parameter({ createdAt: new Date(Date.UTC(2026, 10, 26, 16, 18)) })
+      ])
+    })
+
+    test.each([400, 404, 500])(
+      'Should return null, and log why, when the API answers %i',
+      async (status) => {
+        fetchSpy.mockResolvedValueOnce(jsonResponse('No data', status))
+
+        await expect(getDefaultParameters('user-token', 2026)).resolves.toBe(
+          null
+        )
+        expect(mockLoggerError).toHaveBeenCalledWith(
+          expect.stringContaining(
+            `Calculator API GET /v1/defaultParameterSetting/2026 failed (${status}`
+          )
+        )
+      }
+    )
+  })
+
+  describe('#saveDefaultParameters', () => {
+    const request = {
+      filename: 'parameters.csv',
+      relativeYear: 2026,
+      parameters: [{ id: 'COMC-AL', value: '£2,870.00' }]
+    }
+
+    test('Should send the parameters as JSON, as the user', async () => {
+      fetchSpy.mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+      await saveDefaultParameters('user-token', request)
+
+      const [url, sent] = fetchSpy.mock.calls[0]
+      expect(url.href).toBe(
+        'https://calculator-api.test/v1/defaultParameterSetting'
+      )
+      expect(sent.method).toBe('PUT')
+      expect(sent.headers.Authorization).toBe('Bearer user-token')
+      expect(sent.headers['Content-Type']).toBe('application/json')
+      expect(JSON.parse(sent.body)).toEqual(request)
+    })
+
+    test('Should say it saved when the API answers with success', async () => {
+      fetchSpy.mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+      await expect(
+        saveDefaultParameters('user-token', request)
+      ).resolves.toEqual({ saved: true })
+    })
+
+    test("Should return the API's answer, and log why, when the API rejects them", async () => {
+      const problem = {
+        type: 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
+        errors: {}
+      }
+      fetchSpy.mockResolvedValueOnce(jsonResponse(problem, 400))
+
+      await expect(
+        saveDefaultParameters('user-token', request)
+      ).resolves.toEqual({ saved: false, body: JSON.stringify(problem) })
+      expect(mockLoggerError).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'Calculator API PUT /v1/defaultParameterSetting failed (400'
+        )
+      )
+    })
+
+    test('Should say why the API could not be reached', async () => {
+      fetchSpy.mockRejectedValueOnce(
+        new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } })
+      )
+
+      await expect(
+        saveDefaultParameters('user-token', request)
+      ).rejects.toThrow(
+        'Calculator API /v1/defaultParameterSetting could not be reached (fetch failed: ECONNREFUSED)'
+      )
+    })
   })
 })
