@@ -1,6 +1,7 @@
 import inert from '@hapi/inert'
 
 import { auth } from '../routes/auth/index.js'
+import { defaultParameters } from '../routes/default-parameters/index.js'
 import { health } from '../routes/health/index.js'
 import { home } from '../routes/home/index.js'
 import { standardError } from '../routes/standard-error/index.js'
@@ -20,6 +21,7 @@ export const router = {
       await server.register([
         auth,
         { plugin: home, options: { calculatorApi, clock } },
+        { plugin: defaultParameters, options: { calculatorApi, clock } },
         standardError
       ])
 

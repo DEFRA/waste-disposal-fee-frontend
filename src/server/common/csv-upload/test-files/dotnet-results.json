@@ -1,0 +1,1430 @@
+{
+  "bad-after-multiline.csv": {
+    "contentErrors": ["Row 3 could not be read."],
+    "records": []
+  },
+  "bad-header-blank-rows.csv": {
+    "contentErrors": ["Header 'Parameter Value' is missing."],
+    "records": []
+  },
+  "bad-header-no-rows.csv": {
+    "contentErrors": ["Header 'Parameter Value' is missing."],
+    "records": []
+  },
+  "bad-quote-then-short-row.csv": {
+    "contentErrors": ["Row 2 could not be read."],
+    "records": []
+  },
+  "blank-header-row.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "blank-lines-only.csv": {
+    "contentErrors": [],
+    "records": []
+  },
+  "blank-rows.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "5"
+      }
+    ]
+  },
+  "blank-then-short.csv": {
+    "contentErrors": ["Row 5 does not have a value for every column."],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "blank-value.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": ""
+      }
+    ]
+  },
+  "bom-utf16.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "bom.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "£2,870.00"
+      },
+      {
+        "id": "COMC-FC",
+        "value": "£7,600.00"
+      },
+      {
+        "id": "COMC-GL",
+        "value": "£4,800.00"
+      },
+      {
+        "id": "COMC-PC",
+        "value": "£10,290.00"
+      },
+      {
+        "id": "COMC-PL",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "COMC-ST",
+        "value": "£9,500.00"
+      },
+      {
+        "id": "COMC-WD",
+        "value": "£1,200.00"
+      },
+      {
+        "id": "COMC-OT",
+        "value": "£8,300.00"
+      },
+      {
+        "id": "COMC-UK",
+        "value": "£50,123.00"
+      },
+      {
+        "id": "COMC-ENG",
+        "value": "£10,100.00"
+      },
+      {
+        "id": "COMC-WLS",
+        "value": "£5,000.00"
+      },
+      {
+        "id": "COMC-SCT",
+        "value": "£6,000.00"
+      },
+      {
+        "id": "COMC-NIR",
+        "value": "£2,500.00"
+      },
+      {
+        "id": "SAOC-ENG",
+        "value": "£25,000.00"
+      },
+      {
+        "id": "SAOC-WLS",
+        "value": "£14,000.00"
+      },
+      {
+        "id": "SAOC-SCT",
+        "value": "£17,000.00"
+      },
+      {
+        "id": "SAOC-NIR",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "LAPC-ENG",
+        "value": "£16,000.00"
+      },
+      {
+        "id": "LAPC-WLS",
+        "value": "£7,000.00"
+      },
+      {
+        "id": "LAPC-SCT",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "LAPC-NIR",
+        "value": "£4,500.00"
+      },
+      {
+        "id": "SCSC-ENG",
+        "value": "£17,500.00"
+      },
+      {
+        "id": "SCSC-WLS",
+        "value": "£23,400.00"
+      },
+      {
+        "id": "SCSC-SCT",
+        "value": "£12,400.00"
+      },
+      {
+        "id": "SCSC-NIR",
+        "value": "£9,450.00"
+      },
+      {
+        "id": "LRET-AL-R",
+        "value": "496,108.000"
+      },
+      {
+        "id": "LRET-AL",
+        "value": "696108"
+      },
+      {
+        "id": "LRET-AL-G",
+        "value": "296108"
+      },
+      {
+        "id": "LRET-FC-R",
+        "value": "5838239"
+      },
+      {
+        "id": "LRET-FC",
+        "value": "3838239"
+      },
+      {
+        "id": "LRET-FC-G",
+        "value": "11838239"
+      },
+      {
+        "id": "LRET-GL-R",
+        "value": "3121191.2"
+      },
+      {
+        "id": "LRET-GL",
+        "value": "9121191.5"
+      },
+      {
+        "id": "LRET-GL-G",
+        "value": "121191.2"
+      },
+      {
+        "id": "LRET-PC-R",
+        "value": "738991.07"
+      },
+      {
+        "id": "LRET-PC",
+        "value": "38991"
+      },
+      {
+        "id": "LRET-PC-G",
+        "value": "538991.07"
+      },
+      {
+        "id": "LRET-PL-R",
+        "value": "76505.12"
+      },
+      {
+        "id": "LRET-PL",
+        "value": "6376505.12"
+      },
+      {
+        "id": "LRET-PL-G",
+        "value": "176505.12"
+      },
+      {
+        "id": "LRET-ST-R",
+        "value": "589868.1"
+      },
+      {
+        "id": "LRET-ST",
+        "value": "99868.1"
+      },
+      {
+        "id": "LRET-ST-G",
+        "value": "989868.1"
+      },
+      {
+        "id": "LRET-WD-R",
+        "value": "1055016.9"
+      },
+      {
+        "id": "LRET-WD",
+        "value": "155016.9"
+      },
+      {
+        "id": "LRET-WD-G",
+        "value": "255016.9"
+      },
+      {
+        "id": "LRET-OT-R",
+        "value": "45829.5"
+      },
+      {
+        "id": "LRET-OT",
+        "value": "2645829"
+      },
+      {
+        "id": "LRET-OT-G",
+        "value": "3645829"
+      },
+      {
+        "id": "BADEBT-P",
+        "value": "4.00%"
+      },
+      {
+        "id": "MATT-AI",
+        "value": "£5,000.00"
+      },
+      {
+        "id": "MATT-AD",
+        "value": "-£1,000.00"
+      },
+      {
+        "id": "MATT-PI",
+        "value": "15.00%"
+      },
+      {
+        "id": "MATT-PD",
+        "value": "-15.00%"
+      },
+      {
+        "id": "TONT-AI",
+        "value": "£50.00"
+      },
+      {
+        "id": "TONT-AD",
+        "value": "-£10.00"
+      },
+      {
+        "id": "TONT-PI",
+        "value": "999.99%"
+      },
+      {
+        "id": "TONT-PD",
+        "value": "-999.99%"
+      },
+      {
+        "id": "REDM-RF",
+        "value": "1.50009"
+      },
+      {
+        "id": "COFF-DT",
+        "value": "NA"
+      },
+      {
+        "id": "Parameter upload version v1.2",
+        "value": ""
+      }
+    ]
+  },
+  "columns-swapped.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "cr-only.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "£2,870.00"
+      },
+      {
+        "id": "COMC-FC",
+        "value": "£7,600.00"
+      },
+      {
+        "id": "COMC-GL",
+        "value": "£4,800.00"
+      },
+      {
+        "id": "COMC-PC",
+        "value": "£10,290.00"
+      },
+      {
+        "id": "COMC-PL",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "COMC-ST",
+        "value": "£9,500.00"
+      },
+      {
+        "id": "COMC-WD",
+        "value": "£1,200.00"
+      },
+      {
+        "id": "COMC-OT",
+        "value": "£8,300.00"
+      },
+      {
+        "id": "COMC-UK",
+        "value": "£50,123.00"
+      },
+      {
+        "id": "COMC-ENG",
+        "value": "£10,100.00"
+      },
+      {
+        "id": "COMC-WLS",
+        "value": "£5,000.00"
+      },
+      {
+        "id": "COMC-SCT",
+        "value": "£6,000.00"
+      },
+      {
+        "id": "COMC-NIR",
+        "value": "£2,500.00"
+      },
+      {
+        "id": "SAOC-ENG",
+        "value": "£25,000.00"
+      },
+      {
+        "id": "SAOC-WLS",
+        "value": "£14,000.00"
+      },
+      {
+        "id": "SAOC-SCT",
+        "value": "£17,000.00"
+      },
+      {
+        "id": "SAOC-NIR",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "LAPC-ENG",
+        "value": "£16,000.00"
+      },
+      {
+        "id": "LAPC-WLS",
+        "value": "£7,000.00"
+      },
+      {
+        "id": "LAPC-SCT",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "LAPC-NIR",
+        "value": "£4,500.00"
+      },
+      {
+        "id": "SCSC-ENG",
+        "value": "£17,500.00"
+      },
+      {
+        "id": "SCSC-WLS",
+        "value": "£23,400.00"
+      },
+      {
+        "id": "SCSC-SCT",
+        "value": "£12,400.00"
+      },
+      {
+        "id": "SCSC-NIR",
+        "value": "£9,450.00"
+      },
+      {
+        "id": "LRET-AL-R",
+        "value": "496,108.000"
+      },
+      {
+        "id": "LRET-AL",
+        "value": "696108"
+      },
+      {
+        "id": "LRET-AL-G",
+        "value": "296108"
+      },
+      {
+        "id": "LRET-FC-R",
+        "value": "5838239"
+      },
+      {
+        "id": "LRET-FC",
+        "value": "3838239"
+      },
+      {
+        "id": "LRET-FC-G",
+        "value": "11838239"
+      },
+      {
+        "id": "LRET-GL-R",
+        "value": "3121191.2"
+      },
+      {
+        "id": "LRET-GL",
+        "value": "9121191.5"
+      },
+      {
+        "id": "LRET-GL-G",
+        "value": "121191.2"
+      },
+      {
+        "id": "LRET-PC-R",
+        "value": "738991.07"
+      },
+      {
+        "id": "LRET-PC",
+        "value": "38991"
+      },
+      {
+        "id": "LRET-PC-G",
+        "value": "538991.07"
+      },
+      {
+        "id": "LRET-PL-R",
+        "value": "76505.12"
+      },
+      {
+        "id": "LRET-PL",
+        "value": "6376505.12"
+      },
+      {
+        "id": "LRET-PL-G",
+        "value": "176505.12"
+      },
+      {
+        "id": "LRET-ST-R",
+        "value": "589868.1"
+      },
+      {
+        "id": "LRET-ST",
+        "value": "99868.1"
+      },
+      {
+        "id": "LRET-ST-G",
+        "value": "989868.1"
+      },
+      {
+        "id": "LRET-WD-R",
+        "value": "1055016.9"
+      },
+      {
+        "id": "LRET-WD",
+        "value": "155016.9"
+      },
+      {
+        "id": "LRET-WD-G",
+        "value": "255016.9"
+      },
+      {
+        "id": "LRET-OT-R",
+        "value": "45829.5"
+      },
+      {
+        "id": "LRET-OT",
+        "value": "2645829"
+      },
+      {
+        "id": "LRET-OT-G",
+        "value": "3645829"
+      },
+      {
+        "id": "BADEBT-P",
+        "value": "4.00%"
+      },
+      {
+        "id": "MATT-AI",
+        "value": "£5,000.00"
+      },
+      {
+        "id": "MATT-AD",
+        "value": "-£1,000.00"
+      },
+      {
+        "id": "MATT-PI",
+        "value": "15.00%"
+      },
+      {
+        "id": "MATT-PD",
+        "value": "-15.00%"
+      },
+      {
+        "id": "TONT-AI",
+        "value": "£50.00"
+      },
+      {
+        "id": "TONT-AD",
+        "value": "-£10.00"
+      },
+      {
+        "id": "TONT-PI",
+        "value": "999.99%"
+      },
+      {
+        "id": "TONT-PD",
+        "value": "-999.99%"
+      },
+      {
+        "id": "REDM-RF",
+        "value": "1.50009"
+      },
+      {
+        "id": "COFF-DT",
+        "value": "NA"
+      },
+      {
+        "id": "Parameter upload version v1.2",
+        "value": ""
+      }
+    ]
+  },
+  "crlf-multiline-bad-closing-quote.csv": {
+    "contentErrors": ["Row 4 could not be read."],
+    "records": []
+  },
+  "crlf-multiline-then-bad-quote.csv": {
+    "contentErrors": ["Row 4 could not be read."],
+    "records": []
+  },
+  "crlf-multiline-unclosed-quote.csv": {
+    "contentErrors": [
+      "Row 7 could not be read.",
+      "Row 4 does not have a value for every column."
+    ],
+    "records": []
+  },
+  "crlf-short-row.csv": {
+    "contentErrors": ["Row 3 does not have a value for every column."],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "crlf.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "£2,870.00"
+      },
+      {
+        "id": "COMC-FC",
+        "value": "£7,600.00"
+      },
+      {
+        "id": "COMC-GL",
+        "value": "£4,800.00"
+      },
+      {
+        "id": "COMC-PC",
+        "value": "£10,290.00"
+      },
+      {
+        "id": "COMC-PL",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "COMC-ST",
+        "value": "£9,500.00"
+      },
+      {
+        "id": "COMC-WD",
+        "value": "£1,200.00"
+      },
+      {
+        "id": "COMC-OT",
+        "value": "£8,300.00"
+      },
+      {
+        "id": "COMC-UK",
+        "value": "£50,123.00"
+      },
+      {
+        "id": "COMC-ENG",
+        "value": "£10,100.00"
+      },
+      {
+        "id": "COMC-WLS",
+        "value": "£5,000.00"
+      },
+      {
+        "id": "COMC-SCT",
+        "value": "£6,000.00"
+      },
+      {
+        "id": "COMC-NIR",
+        "value": "£2,500.00"
+      },
+      {
+        "id": "SAOC-ENG",
+        "value": "£25,000.00"
+      },
+      {
+        "id": "SAOC-WLS",
+        "value": "£14,000.00"
+      },
+      {
+        "id": "SAOC-SCT",
+        "value": "£17,000.00"
+      },
+      {
+        "id": "SAOC-NIR",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "LAPC-ENG",
+        "value": "£16,000.00"
+      },
+      {
+        "id": "LAPC-WLS",
+        "value": "£7,000.00"
+      },
+      {
+        "id": "LAPC-SCT",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "LAPC-NIR",
+        "value": "£4,500.00"
+      },
+      {
+        "id": "SCSC-ENG",
+        "value": "£17,500.00"
+      },
+      {
+        "id": "SCSC-WLS",
+        "value": "£23,400.00"
+      },
+      {
+        "id": "SCSC-SCT",
+        "value": "£12,400.00"
+      },
+      {
+        "id": "SCSC-NIR",
+        "value": "£9,450.00"
+      },
+      {
+        "id": "LRET-AL-R",
+        "value": "496,108.000"
+      },
+      {
+        "id": "LRET-AL",
+        "value": "696108"
+      },
+      {
+        "id": "LRET-AL-G",
+        "value": "296108"
+      },
+      {
+        "id": "LRET-FC-R",
+        "value": "5838239"
+      },
+      {
+        "id": "LRET-FC",
+        "value": "3838239"
+      },
+      {
+        "id": "LRET-FC-G",
+        "value": "11838239"
+      },
+      {
+        "id": "LRET-GL-R",
+        "value": "3121191.2"
+      },
+      {
+        "id": "LRET-GL",
+        "value": "9121191.5"
+      },
+      {
+        "id": "LRET-GL-G",
+        "value": "121191.2"
+      },
+      {
+        "id": "LRET-PC-R",
+        "value": "738991.07"
+      },
+      {
+        "id": "LRET-PC",
+        "value": "38991"
+      },
+      {
+        "id": "LRET-PC-G",
+        "value": "538991.07"
+      },
+      {
+        "id": "LRET-PL-R",
+        "value": "76505.12"
+      },
+      {
+        "id": "LRET-PL",
+        "value": "6376505.12"
+      },
+      {
+        "id": "LRET-PL-G",
+        "value": "176505.12"
+      },
+      {
+        "id": "LRET-ST-R",
+        "value": "589868.1"
+      },
+      {
+        "id": "LRET-ST",
+        "value": "99868.1"
+      },
+      {
+        "id": "LRET-ST-G",
+        "value": "989868.1"
+      },
+      {
+        "id": "LRET-WD-R",
+        "value": "1055016.9"
+      },
+      {
+        "id": "LRET-WD",
+        "value": "155016.9"
+      },
+      {
+        "id": "LRET-WD-G",
+        "value": "255016.9"
+      },
+      {
+        "id": "LRET-OT-R",
+        "value": "45829.5"
+      },
+      {
+        "id": "LRET-OT",
+        "value": "2645829"
+      },
+      {
+        "id": "LRET-OT-G",
+        "value": "3645829"
+      },
+      {
+        "id": "BADEBT-P",
+        "value": "4.00%"
+      },
+      {
+        "id": "MATT-AI",
+        "value": "£5,000.00"
+      },
+      {
+        "id": "MATT-AD",
+        "value": "-£1,000.00"
+      },
+      {
+        "id": "MATT-PI",
+        "value": "15.00%"
+      },
+      {
+        "id": "MATT-PD",
+        "value": "-15.00%"
+      },
+      {
+        "id": "TONT-AI",
+        "value": "£50.00"
+      },
+      {
+        "id": "TONT-AD",
+        "value": "-£10.00"
+      },
+      {
+        "id": "TONT-PI",
+        "value": "999.99%"
+      },
+      {
+        "id": "TONT-PD",
+        "value": "-999.99%"
+      },
+      {
+        "id": "REDM-RF",
+        "value": "1.50009"
+      },
+      {
+        "id": "COFF-DT",
+        "value": "NA"
+      },
+      {
+        "id": "Parameter upload version v1.2",
+        "value": ""
+      }
+    ]
+  },
+  "duplicate-header.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "empty.csv": {
+    "contentErrors": [],
+    "records": []
+  },
+  "header-forms.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "header-only.csv": {
+    "contentErrors": [],
+    "records": []
+  },
+  "header-padded.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "header-quoted.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "header-row-two-same-normalised.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "leading-blank-line.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "leading-whitespace-line.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "long-row.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "5"
+      }
+    ]
+  },
+  "missing-both-headers.csv": {
+    "contentErrors": [
+      "Header 'Parameter Unique Ref' is missing.",
+      "Header 'Parameter Value' is missing."
+    ],
+    "records": []
+  },
+  "missing-header-and-short-row.csv": {
+    "contentErrors": ["Header 'Parameter Value' is missing."],
+    "records": []
+  },
+  "missing-value-header.csv": {
+    "contentErrors": ["Header 'Parameter Value' is missing."],
+    "records": []
+  },
+  "multiline-then-short.csv": {
+    "contentErrors": ["Row 5 does not have a value for every column."],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "a\nb\nc"
+      }
+    ]
+  },
+  "no-final-newline.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      },
+      {
+        "id": "COMC-FC",
+        "value": "2"
+      }
+    ]
+  },
+  "nul-byte.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1\u00002"
+      }
+    ]
+  },
+  "one-field-header.csv": {
+    "contentErrors": ["Header 'Parameter Value' is missing."],
+    "records": []
+  },
+  "only-two-columns.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "£2,870.00"
+      }
+    ]
+  },
+  "quote-at-end-of-file.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "quote-in-unquoted.csv": {
+    "contentErrors": ["Row 2 could not be read."],
+    "records": []
+  },
+  "quote-only-value.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": ""
+      },
+      {
+        "id": "COMC-FC",
+        "value": "\""
+      }
+    ]
+  },
+  "quoted-values.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "£1,000.00"
+      },
+      {
+        "id": "COMC-FC",
+        "value": "say \"hi\""
+      },
+      {
+        "id": "COMC-GL",
+        "value": "two\nlines"
+      }
+    ]
+  },
+  "row-without-instructions.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "5"
+      }
+    ]
+  },
+  "semicolons.csv": {
+    "contentErrors": [
+      "Header 'Parameter Unique Ref' is missing.",
+      "Header 'Parameter Value' is missing."
+    ],
+    "records": []
+  },
+  "short-row-then-bad-quote.csv": {
+    "contentErrors": [
+      "Row 3 could not be read.",
+      "Row 2 does not have a value for every column."
+    ],
+    "records": []
+  },
+  "short-row.csv": {
+    "contentErrors": ["Row 2 does not have a value for every column."],
+    "records": [
+      {
+        "id": "COMC-FC",
+        "value": "5"
+      }
+    ]
+  },
+  "short-rows-crlf-multiline.csv": {
+    "contentErrors": [
+      "Row 4 does not have a value for every column.",
+      "Row 5 does not have a value for every column."
+    ],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "a\r\nb"
+      }
+    ]
+  },
+  "short-rows.csv": {
+    "contentErrors": [
+      "Row 2 does not have a value for every column.",
+      "Row 4 does not have a value for every column."
+    ],
+    "records": [
+      {
+        "id": "COMC-FC",
+        "value": "5"
+      },
+      {
+        "id": "COMC-PC",
+        "value": "6"
+      }
+    ]
+  },
+  "space-after-quote.csv": {
+    "contentErrors": ["Row 2 could not be read."],
+    "records": []
+  },
+  "space-before-quote.csv": {
+    "contentErrors": ["Row 2 could not be read."],
+    "records": []
+  },
+  "tabs.csv": {
+    "contentErrors": [
+      "Header 'Parameter Unique Ref' is missing.",
+      "Header 'Parameter Value' is missing."
+    ],
+    "records": []
+  },
+  "text-after-quote.csv": {
+    "contentErrors": ["Row 2 could not be read."],
+    "records": []
+  },
+  "trailing-commas.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "unterminated-quote-early.csv": {
+    "contentErrors": ["Row 7 could not be read."],
+    "records": []
+  },
+  "unterminated-quote-no-final-newline.csv": {
+    "contentErrors": ["Row 3 could not be read."],
+    "records": []
+  },
+  "unterminated-quote.csv": {
+    "contentErrors": ["Row 4 could not be read."],
+    "records": []
+  },
+  "upload-version-cases.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "PARAMETER UPLOAD VERSION",
+        "value": ""
+      },
+      {
+        "id": "my upload versions",
+        "value": "1"
+      },
+      {
+        "id": "upload  version",
+        "value": "2"
+      },
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "upload-version-row.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "Parameter upload version v1.2",
+        "value": ""
+      },
+      {
+        "id": "COMC-AL",
+        "value": "1"
+      }
+    ]
+  },
+  "valid.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "£2,870.00"
+      },
+      {
+        "id": "COMC-FC",
+        "value": "£7,600.00"
+      },
+      {
+        "id": "COMC-GL",
+        "value": "£4,800.00"
+      },
+      {
+        "id": "COMC-PC",
+        "value": "£10,290.00"
+      },
+      {
+        "id": "COMC-PL",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "COMC-ST",
+        "value": "£9,500.00"
+      },
+      {
+        "id": "COMC-WD",
+        "value": "£1,200.00"
+      },
+      {
+        "id": "COMC-OT",
+        "value": "£8,300.00"
+      },
+      {
+        "id": "COMC-UK",
+        "value": "£50,123.00"
+      },
+      {
+        "id": "COMC-ENG",
+        "value": "£10,100.00"
+      },
+      {
+        "id": "COMC-WLS",
+        "value": "£5,000.00"
+      },
+      {
+        "id": "COMC-SCT",
+        "value": "£6,000.00"
+      },
+      {
+        "id": "COMC-NIR",
+        "value": "£2,500.00"
+      },
+      {
+        "id": "SAOC-ENG",
+        "value": "£25,000.00"
+      },
+      {
+        "id": "SAOC-WLS",
+        "value": "£14,000.00"
+      },
+      {
+        "id": "SAOC-SCT",
+        "value": "£17,000.00"
+      },
+      {
+        "id": "SAOC-NIR",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "LAPC-ENG",
+        "value": "£16,000.00"
+      },
+      {
+        "id": "LAPC-WLS",
+        "value": "£7,000.00"
+      },
+      {
+        "id": "LAPC-SCT",
+        "value": "£9,000.00"
+      },
+      {
+        "id": "LAPC-NIR",
+        "value": "£4,500.00"
+      },
+      {
+        "id": "SCSC-ENG",
+        "value": "£17,500.00"
+      },
+      {
+        "id": "SCSC-WLS",
+        "value": "£23,400.00"
+      },
+      {
+        "id": "SCSC-SCT",
+        "value": "£12,400.00"
+      },
+      {
+        "id": "SCSC-NIR",
+        "value": "£9,450.00"
+      },
+      {
+        "id": "LRET-AL-R",
+        "value": "496,108.000"
+      },
+      {
+        "id": "LRET-AL",
+        "value": "696108"
+      },
+      {
+        "id": "LRET-AL-G",
+        "value": "296108"
+      },
+      {
+        "id": "LRET-FC-R",
+        "value": "5838239"
+      },
+      {
+        "id": "LRET-FC",
+        "value": "3838239"
+      },
+      {
+        "id": "LRET-FC-G",
+        "value": "11838239"
+      },
+      {
+        "id": "LRET-GL-R",
+        "value": "3121191.2"
+      },
+      {
+        "id": "LRET-GL",
+        "value": "9121191.5"
+      },
+      {
+        "id": "LRET-GL-G",
+        "value": "121191.2"
+      },
+      {
+        "id": "LRET-PC-R",
+        "value": "738991.07"
+      },
+      {
+        "id": "LRET-PC",
+        "value": "38991"
+      },
+      {
+        "id": "LRET-PC-G",
+        "value": "538991.07"
+      },
+      {
+        "id": "LRET-PL-R",
+        "value": "76505.12"
+      },
+      {
+        "id": "LRET-PL",
+        "value": "6376505.12"
+      },
+      {
+        "id": "LRET-PL-G",
+        "value": "176505.12"
+      },
+      {
+        "id": "LRET-ST-R",
+        "value": "589868.1"
+      },
+      {
+        "id": "LRET-ST",
+        "value": "99868.1"
+      },
+      {
+        "id": "LRET-ST-G",
+        "value": "989868.1"
+      },
+      {
+        "id": "LRET-WD-R",
+        "value": "1055016.9"
+      },
+      {
+        "id": "LRET-WD",
+        "value": "155016.9"
+      },
+      {
+        "id": "LRET-WD-G",
+        "value": "255016.9"
+      },
+      {
+        "id": "LRET-OT-R",
+        "value": "45829.5"
+      },
+      {
+        "id": "LRET-OT",
+        "value": "2645829"
+      },
+      {
+        "id": "LRET-OT-G",
+        "value": "3645829"
+      },
+      {
+        "id": "BADEBT-P",
+        "value": "4.00%"
+      },
+      {
+        "id": "MATT-AI",
+        "value": "£5,000.00"
+      },
+      {
+        "id": "MATT-AD",
+        "value": "-£1,000.00"
+      },
+      {
+        "id": "MATT-PI",
+        "value": "15.00%"
+      },
+      {
+        "id": "MATT-PD",
+        "value": "-15.00%"
+      },
+      {
+        "id": "TONT-AI",
+        "value": "£50.00"
+      },
+      {
+        "id": "TONT-AD",
+        "value": "-£10.00"
+      },
+      {
+        "id": "TONT-PI",
+        "value": "999.99%"
+      },
+      {
+        "id": "TONT-PD",
+        "value": "-999.99%"
+      },
+      {
+        "id": "REDM-RF",
+        "value": "1.50009"
+      },
+      {
+        "id": "COFF-DT",
+        "value": "NA"
+      },
+      {
+        "id": "Parameter upload version v1.2",
+        "value": ""
+      }
+    ]
+  },
+  "whitespace-values.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": " COMC-AL ",
+        "value": " 12 "
+      }
+    ]
+  },
+  "windows-1252.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "id": "COMC-AL",
+        "value": "�2"
+      }
+    ]
+  }
+}

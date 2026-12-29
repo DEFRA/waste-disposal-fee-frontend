@@ -1,4 +1,8 @@
-import { currentRelativeYear, financialYear } from './relative-year.js'
+import {
+  currentRelativeYear,
+  financialYear,
+  selectedRelativeYear
+} from './relative-year.js'
 
 describe('#relativeYear', () => {
   test.each([
@@ -26,5 +30,25 @@ describe('#relativeYear', () => {
     [2099, '2099 to 2100']
   ])('%i is financial year %s', (year, expected) => {
     expect(financialYear(year)).toBe(expected)
+  })
+
+  test('Should use the year in the session when there is one', () => {
+    expect(
+      selectedRelativeYear({
+        sessionRelativeYear: 2025,
+        now: new Date('2026-10-01T12:00:00Z'),
+        startingMonth: 4
+      })
+    ).toBe(2025)
+  })
+
+  test('Should use the current year when the session has none', () => {
+    expect(
+      selectedRelativeYear({
+        sessionRelativeYear: undefined,
+        now: new Date('2026-10-01T12:00:00Z'),
+        startingMonth: 4
+      })
+    ).toBe(2026)
   })
 })

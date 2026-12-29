@@ -1,3 +1,11 @@
+@use "govuk-frontend" as *;
+
 .app-nowrap {
   white-space: nowrap;
+}
+
+.app-nowrap-from-desktop {
+  @include govuk-media-query($from: desktop) {
+    white-space: nowrap;
+  }
 }
