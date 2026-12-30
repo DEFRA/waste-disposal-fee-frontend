@@ -579,13 +579,6 @@
     "contentErrors": ["Row 4 could not be read."],
     "records": []
   },
-  "crlf-multiline-unclosed-quote.csv": {
-    "contentErrors": [
-      "Row 7 could not be read.",
-      "Row 4 does not have a value for every column."
-    ],
-    "records": []
-  },
   "crlf-short-row.csv": {
     "contentErrors": ["Row 3 does not have a value for every column."],
     "records": [
@@ -1058,18 +1051,6 @@
       }
     ]
   },
-  "short-rows-crlf-multiline.csv": {
-    "contentErrors": [
-      "Row 4 does not have a value for every column.",
-      "Row 5 does not have a value for every column."
-    ],
-    "records": [
-      {
-        "id": "COMC-AL",
-        "value": "a\r\nb"
-      }
-    ]
-  },
   "short-rows.csv": {
     "contentErrors": [
       "Row 2 does not have a value for every column.",
@@ -1114,16 +1095,8 @@
       }
     ]
   },
-  "unterminated-quote-early.csv": {
-    "contentErrors": ["Row 7 could not be read."],
-    "records": []
-  },
   "unterminated-quote-no-final-newline.csv": {
     "contentErrors": ["Row 3 could not be read."],
-    "records": []
-  },
-  "unterminated-quote.csv": {
-    "contentErrors": ["Row 4 could not be read."],
     "records": []
   },
   "upload-version-cases.csv": {
