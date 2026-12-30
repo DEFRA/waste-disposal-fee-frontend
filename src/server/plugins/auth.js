@@ -135,10 +135,10 @@ export const auth = {
             responseMode: 'query',
             externalBaseUrl: config.get('appBaseUrl'),
             earlyRefreshMs: REFRESH_BEFORE_EXPIRY_MS,
-            // In seconds, for every request to Entra ID
             discoveryRequestOptions: {
               // Checks the ID token's signature, as its roles decide access
               execute: [enableNonRepudiationChecks],
+              // In seconds, for every request to Entra ID
               timeout: Math.ceil(config.get('outboundRequestTimeout') / 1000)
             }
           },

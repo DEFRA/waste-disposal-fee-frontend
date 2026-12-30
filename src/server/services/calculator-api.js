@@ -252,9 +252,9 @@ export async function getRelativeYears(accessToken) {
 
 export const calculatorApi = {
   getCalculatorRuns,
-  getRelativeYears,
   getDefaultParameters,
   getLocalAuthorityDisposalCosts,
+  getRelativeYears,
   hasDefaultParameters,
   hasLocalAuthorityDisposalCosts,
   saveDefaultParameters,
