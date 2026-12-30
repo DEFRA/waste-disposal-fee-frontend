@@ -1,16 +1,16 @@
 /**
  * Reads a total cost as the .NET frontend did, with decimal.TryParse,
  * NumberStyles.Currency and the en-GB culture, so both frontends accept the
- * same values and read them as the same number. Its tests pin that against
- * the .NET frontend's results.
+ * same values. Its tests pin that against the .NET frontend's results. It
+ * gives the digits as written: where a value has more digits than a .NET
+ * decimal holds, the Calculator API rounds it as it reads the request.
  */
 
-const largestMantissa = 2n ** 96n - 1n
+const largestDecimal = 2n ** 96n - 1n
 const largestWholeDigits = 29
-const largestScale = 28
 
 // White space as .NET's parser sees it, written for a regex
-const space = '[\\t\\n\\v\\f\\r ]'
+const space = String.raw`[\t\n\v\f\r ]`
 // Before the number, at most one sign or "(" and one "£". White space may
 // come first, and after a sign only once there's been a "£".
 const beforePattern = `${space}*(?:[-+(]£${space}*|£${space}*(?:[-+(]${space}*)?|[-+(])?`
@@ -18,9 +18,9 @@ const beforePattern = `${space}*(?:[-+(]£${space}*|£${space}*(?:[-+(]${space}*
 const numberPattern = String.raw`\d[\d,]*(?:\.\d*)?|\.\d+`
 // After the number, signs, ")", "£" and white space in any order; scan()
 // counts them
-const afterPattern = `[-+)£\\t\\n\\v\\f\\r ]*`
+const afterPattern = String.raw`[-+)£\t\n\v\f\r ]*`
 const currencyText = new RegExp(
-  `^(${beforePattern})(${numberPattern})(${afterPattern})\\0*$`
+  String.raw`^(${beforePattern})(${numberPattern})(${afterPattern})\0*$`
 )
 
 function count(text, chars) {
@@ -59,68 +59,34 @@ function scan(text) {
 }
 
 /**
- * .NET keeps as many digits as fit a 96-bit value with at most 28 decimal
- * places, then rounds what's left half to even.
- * @returns { mantissa, scale }, or undefined when the value is too big
+ * .NET refuses a value too big for its decimal type, including one that
+ * rounds up past the largest.
  */
-function fitDecimal({ digits, pointAt }) {
-  if (digits === '') {
-    return {
-      mantissa: 0n,
-      scale: Math.min(Math.max(-pointAt, 0), largestScale)
-    }
+function isTooBig({ digits, pointAt }) {
+  if (pointAt !== largestWholeDigits) {
+    return pointAt > largestWholeDigits
   }
-
-  if (pointAt > largestWholeDigits) {
-    return undefined
-  }
-
-  let mantissa = 0n
-  let used = 0
-
-  // Every whole digit, then decimal places up to the largest scale
-  const canTakeDigit = () =>
-    used < pointAt || (used < digits.length && used - pointAt < largestScale)
-  const nextDigit = () => BigInt(digits[used])
-
-  while (canTakeDigit() && mantissa * 10n + nextDigit() <= largestMantissa) {
-    mantissa = mantissa * 10n + nextDigit()
-    used++
-  }
-  let scale = used - pointAt
-
-  const rest = digits.slice(used)
-  const isOverHalf =
-    rest[0] > '5' || (rest[0] === '5' && /[1-9]/.test(rest.slice(1)))
-  const isHalf = rest[0] === '5' && !isOverHalf
-  if (isOverHalf || (isHalf && mantissa % 2n === 1n)) {
-    mantissa++
-    if (mantissa > largestMantissa) {
-      mantissa = (mantissa + 9n) / 10n
-      scale--
-    }
-  }
-
-  if (scale < 0) {
-    return undefined
-  }
-
-  return scale > largestScale
-    ? { mantissa: 0n, scale: largestScale }
-    : { mantissa, scale }
+  const whole = BigInt(digits.slice(0, pointAt))
+  return (
+    whole > largestDecimal ||
+    (whole === largestDecimal && digits[pointAt] >= '5')
+  )
 }
 
 /**
- * Writes the value as .NET writes a decimal: every decimal place it has,
- * and no minus sign on zero.
+ * Writes the digits as plain decimal text, with no minus sign on zero
  */
-function format({ isNegative, mantissa, scale }) {
-  const digits = mantissa.toString().padStart(scale + 1, '0')
-  const whole = digits.slice(0, digits.length - scale)
-  const fraction = digits.slice(digits.length - scale)
-  const sign = isNegative && mantissa !== 0n ? '-' : ''
+function write({ isNegative, digits, pointAt }) {
+  const zerosBefore = '0'.repeat(Math.max(-pointAt, 0))
+  const zerosAfter = '0'.repeat(Math.max(pointAt - digits.length, 0))
+  const padded = zerosBefore + digits + zerosAfter
+  const wholeLength = Math.max(pointAt, 0)
+  const whole = padded.slice(0, wholeLength) || '0'
+  const fraction = padded.slice(wholeLength)
+  const sign = isNegative && digits !== '' ? '-' : ''
 
-  return `${sign}${whole}${fraction ? `.${fraction}` : ''}`
+  const point = fraction ? '.' : ''
+  return `${sign}${whole}${point}${fraction}`
 }
 
 /**
@@ -129,6 +95,5 @@ function format({ isNegative, mantissa, scale }) {
  */
 export function readTotalCost(text) {
   const scanned = scan(text)
-  const fitted = scanned && fitDecimal(scanned)
-  return fitted && format({ isNegative: scanned.isNegative, ...fitted })
+  return scanned && !isTooBig(scanned) ? write(scanned) : undefined
 }
