@@ -4,6 +4,7 @@ import {
   getCalculatorRuns,
   getDefaultParameters,
   getLocalAuthorityDisposalCosts,
+  getRelativeYears,
   hasDefaultParameters,
   hasLocalAuthorityDisposalCosts,
   saveDefaultParameters,
@@ -412,6 +413,30 @@ describe('#calculatorApi', () => {
       await expect(
         getLocalAuthorityDisposalCosts('user-token', 2026)
       ).resolves.toBe(null)
+    })
+  })
+
+  describe('#getRelativeYears', () => {
+    test('Should ask for the relative years as the user', async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse([2025, 2026]))
+
+      const relativeYears = await getRelativeYears('user-token')
+
+      const [url, request] = fetchSpy.mock.calls[0]
+      expect(url.href).toBe('https://calculator-api.test/v1/RelativeYears')
+      expect(request.headers.Authorization).toBe('Bearer user-token')
+      expect(relativeYears).toEqual([2025, 2026])
+    })
+
+    test('Should give no years, and log why, when the API answers with an error', async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse({}, 500))
+
+      await expect(getRelativeYears('user-token')).resolves.toEqual([])
+      expect(mockLoggerError).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'Calculator API GET /v1/RelativeYears failed (500'
+        )
+      )
     })
   })
 
