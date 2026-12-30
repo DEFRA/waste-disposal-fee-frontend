@@ -25,8 +25,9 @@ const validationProblem = (errors) =>
   })
 
 /**
- * The shared upload routes, through the default parameters upload, their
- * only user so far. The pages' logic is tested in upload-pages.test.js.
+ * The shared upload routes, through the default parameters upload. The
+ * pages' logic is tested in upload-pages.test.js, and what the local
+ * authority disposal costs upload sets in its own folder.
  */
 describe('CSV upload routes', () => {
   const calculatorApi = stubCalculatorApi()

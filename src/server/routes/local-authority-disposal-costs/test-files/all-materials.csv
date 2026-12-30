@@ -1,0 +1,33 @@
+﻿country,material,total_cost,projection_year
+England,Aluminium,1,2026
+England,Fibre composite,2.50,2026
+England,Glass,"£3,000.00",2026
+England,Paper or card,(4),2026
+England,Plastic,-5,2026
+England,Steel,6 ,2026
+England,Wood,"7,5",2026
+England,Other materials,£8,2026
+Northern Ireland,Aluminium,9.50,2026
+Northern Ireland,Fibre composite,"£10,000.00",2026
+Northern Ireland,Glass,(11),2026
+Northern Ireland,Paper or card,-12,2026
+Northern Ireland,Plastic,13 ,2026
+Northern Ireland,Steel,"14,5",2026
+Northern Ireland,Wood,£15,2026
+Northern Ireland,Other materials,16,2026
+Scotland,Aluminium,"£17,000.00",2026
+Scotland,Fibre composite,(18),2026
+Scotland,Glass,-19,2026
+Scotland,Paper or card,20 ,2026
+Scotland,Plastic,"21,5",2026
+Scotland,Steel,£22,2026
+Scotland,Wood,23,2026
+Scotland,Other materials,24.50,2026
+Wales,Aluminium,(25),2026
+Wales,Fibre composite,-26,2026
+Wales,Glass,27 ,2026
+Wales,Paper or card,"28,5",2026
+Wales,Plastic,£29,2026
+Wales,Steel,30,2026
+Wales,Wood,31.50,2026
+Wales,Other materials,"£32,000.00",2026
