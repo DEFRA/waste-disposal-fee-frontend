@@ -23,7 +23,9 @@ export function financialYear(relativeYear) {
 export function selectedRelativeYear({
   sessionRelativeYear,
   now,
-  startingMonth
+  relativeYearStartingMonth
 }) {
-  return sessionRelativeYear ?? currentRelativeYear(now, startingMonth)
+  return (
+    sessionRelativeYear ?? currentRelativeYear(now, relativeYearStartingMonth)
+  )
 }

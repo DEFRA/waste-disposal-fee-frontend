@@ -1,8 +1,7 @@
 import { buffer } from 'node:stream/consumers'
 
-import { config } from '#/config/config.js'
 import { getUserSession } from '#/server/auth/entra-id.js'
-import { sessionKeys } from '#/server/common/constants/session-keys.js'
+import { relativeYearInputs } from '#/server/common/helpers/relative-year-inputs.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import {
   saveUpload,
@@ -19,14 +18,6 @@ import {
  * message, without the file name being checked.
  */
 const maxUploadBytes = 10 * 1024 * 1024
-
-function yearInputs(request, clock) {
-  return {
-    sessionRelativeYear: request.yar.get(sessionKeys.relativeYear),
-    now: clock(),
-    relativeYearStartingMonth: config.get('relativeYearStartingMonth')
-  }
-}
 
 function applySession(request, session = {}) {
   for (const [key, value] of Object.entries(session)) {
@@ -75,7 +66,7 @@ function pageRoute({ upload, clock }) {
       respond(
         request,
         h,
-        showUploadPage({ upload, ...yearInputs(request, clock) })
+        showUploadPage({ upload, ...relativeYearInputs(request, clock) })
       )
   }
 }
@@ -101,7 +92,7 @@ function uploadRoute({ upload, clock }) {
           return respond(
             request,
             h,
-            showFileTooBig({ upload, ...yearInputs(request, clock) })
+            showFileTooBig({ upload, ...relativeYearInputs(request, clock) })
           ).takeover()
         }
       }
@@ -113,7 +104,7 @@ function uploadRoute({ upload, clock }) {
         submitUpload({
           upload,
           file: await uploadedFile(request.payload),
-          ...yearInputs(request, clock)
+          ...relativeYearInputs(request, clock)
         })
       )
   }
@@ -152,7 +143,7 @@ function errorsRoute({ upload, clock }) {
         showUploadErrors({
           upload,
           savedAnswer: request.yar.get(upload.sessionKey),
-          ...yearInputs(request, clock)
+          ...relativeYearInputs(request, clock)
         })
       )
   }
@@ -180,7 +171,7 @@ function confirmationRoute({ upload, clock }) {
       respond(
         request,
         h,
-        showConfirmation({ upload, ...yearInputs(request, clock) })
+        showConfirmation({ upload, ...relativeYearInputs(request, clock) })
       )
   }
 }

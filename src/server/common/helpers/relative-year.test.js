@@ -37,7 +37,7 @@ describe('#relativeYear', () => {
       selectedRelativeYear({
         sessionRelativeYear: 2025,
         now: new Date('2026-10-01T12:00:00Z'),
-        startingMonth: 4
+        relativeYearStartingMonth: 4
       })
     ).toBe(2025)
   })
@@ -47,7 +47,7 @@ describe('#relativeYear', () => {
       selectedRelativeYear({
         sessionRelativeYear: undefined,
         now: new Date('2026-10-01T12:00:00Z'),
-        startingMonth: 4
+        relativeYearStartingMonth: 4
       })
     ).toBe(2026)
   })

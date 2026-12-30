@@ -47,7 +47,7 @@ export async function viewLocalAuthorityDisposalCostsPage({
   const relativeYear = selectedRelativeYear({
     sessionRelativeYear,
     now,
-    startingMonth: relativeYearStartingMonth
+    relativeYearStartingMonth
   })
   const costs =
     (await calculatorApi.getLocalAuthorityDisposalCosts(
