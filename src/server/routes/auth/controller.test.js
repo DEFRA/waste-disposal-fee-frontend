@@ -140,7 +140,11 @@ describe('#auth', () => {
     expect(audit).toHaveBeenCalledWith(
       {
         event: { action: 'sign-in', outcome: 'success' },
-        user: { id: 'user-object-id', name: 'Jo Bloggs' }
+        user: {
+          id: 'user-object-id',
+          name: 'Jo Bloggs',
+          roles: ['SASuperUser']
+        }
       },
       'User signed in'
     )
@@ -207,7 +211,11 @@ describe('#auth', () => {
     expect(audit).toHaveBeenCalledWith(
       {
         event: { action: 'sign-out', outcome: 'success', reason: 'user' },
-        user: { id: 'user-object-id', name: 'Jo Bloggs' }
+        user: {
+          id: 'user-object-id',
+          name: 'Jo Bloggs',
+          roles: ['SASuperUser']
+        }
       },
       'User signed out'
     )
@@ -315,7 +323,11 @@ describe('#auth', () => {
           outcome: 'success',
           reason: 'token refresh failed'
         },
-        user: { id: 'user-object-id', name: 'Jo Bloggs' }
+        user: {
+          id: 'user-object-id',
+          name: 'Jo Bloggs',
+          roles: ['SASuperUser']
+        }
       },
       'User was signed out'
     )
@@ -401,7 +413,7 @@ describe('#auth', () => {
               outcome: 'failure',
               reason: 'missing role'
             },
-            user: { id: 'user-object-id', name: 'Jo Bloggs' }
+            user: { id: 'user-object-id', name: 'Jo Bloggs', roles: [] }
           },
           'User was denied access'
         )
