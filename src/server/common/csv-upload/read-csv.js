@@ -54,12 +54,43 @@ class MissingHeadersError extends Error {
 }
 
 /**
+ * Thrown by a column's read function when it can't read the value. Its
+ * message is shown to the user, and the row is left out.
+ */
+export class CsvValueError extends Error {}
+
+/**
+ * @returns { values } with each value read by its column's read function,
+ * or { error } with the message when one can't be read
+ */
+function readValues(textRecord, columns) {
+  try {
+    return {
+      values: Object.fromEntries(
+        columns.map(({ key, read }) => [
+          key,
+          read ? read(textRecord[key], textRecord) : textRecord[key]
+        ])
+      )
+    }
+  } catch (error) {
+    if (!(error instanceof CsvValueError)) {
+      throw error
+    }
+
+    return { error: error.message }
+  }
+}
+
+/**
  * @param {Uint8Array} bytes - the uploaded file
- * @param {Array<{ name: string, key: string }>} columns - the header each
- * value is read from, and the key it's returned under
- * @returns { records, contentErrors }: a record for each row with a value
- * for every column, and an error for each row without. A file that can't be
- * read, or is missing a header, gives no records.
+ * @param {Array<{ name: string, key: string, read?: Function }>} columns -
+ * the header each value is read from, the key it's returned under, and
+ * optionally a function that reads its text (and the row's other text, by
+ * key) into a value or throws a CsvValueError
+ * @returns { records, contentErrors }: a record for each row whose values
+ * can all be read, and an error for each row that can't. A file that can't
+ * be read, or is missing a header, gives no records.
  */
 export function readCsv(bytes, columns) {
   // Every line break is made LF, as csv-parse counts a CRLF in quotes as two
@@ -92,11 +123,15 @@ export function readCsv(bytes, columns) {
       return
     }
 
-    records.push(
-      Object.fromEntries(
-        columns.map(({ key }, column) => [key, record[columnIndexes[column]]])
-      )
+    const textRecord = Object.fromEntries(
+      columns.map(({ key }, column) => [key, record[columnIndexes[column]]])
     )
+    const { values, error } = readValues(textRecord, columns)
+    if (error) {
+      rowErrors.push(error)
+    } else {
+      records.push(values)
+    }
   }
 
   try {

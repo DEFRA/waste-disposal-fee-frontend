@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { readCsv } from './read-csv.js'
+import { CsvValueError, readCsv } from './read-csv.js'
 
 const testFiles = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -75,6 +75,56 @@ describe('#readCsv', () => {
         "Header 'Parameter Unique Ref' is missing.",
         "Header 'Parameter Value' is missing."
       ]
+    })
+  })
+
+  describe('A column with a read function', () => {
+    const numberColumns = [
+      { name: 'Name', key: 'name' },
+      {
+        name: 'Count',
+        key: 'count',
+        read: (text, { name }) => {
+          if (!/^\d+$/.test(text)) {
+            throw new CsvValueError(`The count for ${name} is not a number.`)
+          }
+          return Number(text)
+        }
+      }
+    ]
+    const csv = (text) => new TextEncoder().encode(text)
+
+    test("Should give the value it reads, from the row's text", () => {
+      expect(readCsv(csv('Name,Count\nApples,3\n'), numberColumns)).toEqual({
+        records: [{ name: 'Apples', count: 3 }],
+        contentErrors: []
+      })
+    })
+
+    test("Should leave out a row it can't read, with its message, and read on", () => {
+      expect(
+        readCsv(csv('Name,Count\nApples,lots\nPears\nPlums,2\n'), numberColumns)
+      ).toEqual({
+        records: [{ name: 'Plums', count: 2 }],
+        contentErrors: [
+          'The count for Apples is not a number.',
+          'Row 3 does not have a value for every column.'
+        ]
+      })
+    })
+
+    test('Should let any other error through', () => {
+      const failing = [
+        {
+          name: 'Count',
+          key: 'count',
+          read: () => {
+            throw new TypeError('A bug')
+          }
+        }
+      ]
+
+      expect(() => readCsv(csv('Count\n1\n'), failing)).toThrow('A bug')
     })
   })
 })
