@@ -5,104 +5,26 @@
  * the .NET frontend's results.
  */
 
-const whiteSpace = new Set(['\t', '\n', '\v', '\f', '\r', ' '])
-const currencySymbol = '£'
 const largestMantissa = 2n ** 96n - 1n
 const largestWholeDigits = 29
 const largestScale = 28
 
-function isSign(char) {
-  return char === '+' || char === '-'
-}
+// White space as .NET's parser sees it, written for a regex
+const space = '[\\t\\n\\v\\f\\r ]'
+// Before the number, at most one sign or "(" and one "£". White space may
+// come first, and after a sign only once there's been a "£".
+const beforePattern = `${space}*(?:[-+(]£${space}*|£${space}*(?:[-+(]${space}*)?|[-+(])?`
+// The number, with commas between the first digit and the point
+const numberPattern = String.raw`\d[\d,]*(?:\.\d*)?|\.\d+`
+// After the number, signs, ")", "£" and white space in any order; scan()
+// counts them
+const afterPattern = `[-+)£\\t\\n\\v\\f\\r ]*`
+const currencyText = new RegExp(
+  `^(${beforePattern})(${numberPattern})(${afterPattern})\\0*$`
+)
 
-function isDigit(char) {
-  return char >= '0' && char <= '9'
-}
-
-/**
- * Before the number: a sign or an opening bracket, the pound sign, and white
- * space before any sign, or after a sign once there's a pound sign.
- */
-function readBeforeNumber(reading) {
-  for (; reading.index < reading.text.length; reading.index++) {
-    const char = reading.text[reading.index]
-    const canSkipWhiteSpace = !reading.hasSign || reading.hasCurrency
-
-    if (whiteSpace.has(char) && canSkipWhiteSpace) {
-      continue
-    }
-
-    if (!reading.hasSign && isSign(char)) {
-      reading.hasSign = true
-      reading.isNegative = char === '-'
-    } else if (!reading.hasSign && char === '(') {
-      reading.hasSign = true
-      reading.isBracketOpen = true
-      reading.isNegative = true
-    } else if (!reading.hasCurrency && char === currencySymbol) {
-      reading.hasCurrency = true
-    } else {
-      return
-    }
-  }
-}
-
-/**
- * The number: digits, one decimal point, and commas after the first digit
- * and before the point. Leading zeros aren't kept, but one straight after
- * the point still moves it.
- */
-function readDigits(reading) {
-  for (; reading.index < reading.text.length; reading.index++) {
-    const char = reading.text[reading.index]
-    const isBeforePoint = reading.pointAt === undefined
-    const isThousandsComma = char === ',' && reading.hasDigits && isBeforePoint
-
-    if (isDigit(char)) {
-      reading.hasDigits = true
-      if (reading.digits !== '' || char !== '0') {
-        reading.digits += char
-      } else if (!isBeforePoint) {
-        reading.pointAt--
-      }
-    } else if (char === '.' && isBeforePoint) {
-      reading.pointAt = reading.digits.length
-    } else if (!isThousandsComma) {
-      return
-    }
-  }
-}
-
-/**
- * After the number: white space, a sign if there's been none, the closing
- * bracket, and the pound sign if there's been none.
- */
-function readAfterNumber(reading) {
-  for (; reading.index < reading.text.length; reading.index++) {
-    const char = reading.text[reading.index]
-
-    if (whiteSpace.has(char)) {
-      continue
-    }
-
-    if (!reading.hasSign && isSign(char)) {
-      reading.hasSign = true
-      reading.isNegative = char === '-'
-    } else if (reading.isBracketOpen && char === ')') {
-      reading.isBracketOpen = false
-    } else if (!reading.hasCurrency && char === currencySymbol) {
-      reading.hasCurrency = true
-    } else {
-      return
-    }
-  }
-}
-
-/**
- * .NET ignores NUL characters at the end of the text, and nothing else.
- */
-function isOnlyNullsLeft({ text, index }) {
-  return [...text.slice(index)].every((char) => char === '\0')
+function count(text, chars) {
+  return [...text].filter((char) => chars.includes(char)).length
 }
 
 /**
@@ -111,31 +33,29 @@ function isOnlyNullsLeft({ text, index }) {
  * isn't a number in .NET's currency style.
  */
 function scan(text) {
-  const reading = {
-    text,
-    index: 0,
-    hasSign: false,
-    isBracketOpen: false,
-    hasCurrency: false,
-    isNegative: false,
-    hasDigits: false,
-    digits: '',
-    pointAt: undefined
+  const match = currencyText.exec(text)
+  if (!match) {
+    return undefined
   }
-
-  readBeforeNumber(reading)
-  readDigits(reading)
-  if (!reading.hasDigits) {
+  const [, before, number, after] = match
+  const all = before + after
+  const isBracketed = before.includes('(')
+  if (
+    count(all, '+-(') > 1 ||
+    count(all, '£') > 1 ||
+    count(after, ')') !== (isBracketed ? 1 : 0)
+  ) {
     return undefined
   }
 
-  readAfterNumber(reading)
-  if (reading.isBracketOpen || !isOnlyNullsLeft(reading)) {
-    return undefined
+  const [whole, fraction = ''] = number.replaceAll(',', '').split('.')
+  const significantWhole = whole.replace(/^0+/, '')
+  const zerosAfterPoint = significantWhole ? 0 : /^0*/.exec(fraction)[0].length
+  return {
+    isNegative: isBracketed || all.includes('-'),
+    digits: (significantWhole + fraction).replace(/^0+/, ''),
+    pointAt: significantWhole.length - zerosAfterPoint
   }
-
-  const { isNegative, digits, pointAt } = reading
-  return { isNegative, digits, pointAt: pointAt ?? digits.length }
 }
 
 /**
