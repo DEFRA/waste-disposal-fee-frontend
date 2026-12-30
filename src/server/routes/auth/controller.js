@@ -1,3 +1,4 @@
+import { config } from '#/config/config.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import {
   auditSignIn,
@@ -79,5 +80,21 @@ export const signOutController = {
 export const signedOutController = {
   handler(_request, h) {
     return h.view('auth/signed-out', { pageTitle: 'You have signed out' })
+  }
+}
+
+/**
+ * For a signed-in user without the role, and anyone who opens it. The
+ * service name isn't a link, as the home page would only bring them back.
+ */
+export const accessDeniedController = {
+  handler(_request, h) {
+    return h
+      .view('auth/access-denied', {
+        pageTitle: 'You do not have permission to access this service',
+        serviceUrl: null,
+        accessRequestInstructionsUrl: config.get('accessRequestInstructionsUrl')
+      })
+      .code(statusCodes.forbidden)
   }
 }

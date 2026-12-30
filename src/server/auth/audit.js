@@ -33,6 +33,14 @@ export function auditSignInFailure(reason) {
   )
 }
 
+export function auditAccessDenied(user) {
+  auditEvent(
+    { action: 'access', outcome: 'failure', reason: 'missing role' },
+    user,
+    'User was denied access'
+  )
+}
+
 export const signOutReasons = {
   user: 'user',
   tokenRefreshFailed: 'token refresh failed'
