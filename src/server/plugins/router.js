@@ -5,6 +5,7 @@ import { calculationRunDelete } from '../routes/calculation-run-delete/index.js'
 import { calculationRunDetails } from '../routes/calculation-run-details/index.js'
 import { changeFinancialYear } from '../routes/change-financial-year/index.js'
 import { defaultParameters } from '../routes/default-parameters/index.js'
+import { fileDownload } from '../routes/file-download/index.js'
 import { localAuthorityDisposalCosts } from '../routes/local-authority-disposal-costs/index.js'
 import { health } from '../routes/health/index.js'
 import { home } from '../routes/home/index.js'
@@ -37,6 +38,7 @@ export const router = {
         { plugin: calculationRunDetails, options: { calculatorApi } },
         { plugin: setRunClassification, options: { calculatorApi } },
         { plugin: calculationRunDelete, options: { calculatorApi } },
+        { plugin: fileDownload, options: { calculatorApi } },
         standardError
       ])
 

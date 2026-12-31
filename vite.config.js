@@ -12,6 +12,7 @@ export default defineConfig({
         application: 'src/client/javascripts/application.js',
         csvUploadProcessing: 'src/client/javascripts/csv-upload-processing.js',
         submitFormLink: 'src/client/javascripts/submit-form-link.js',
+        historyBack: 'src/client/javascripts/history-back.js',
         applicationCss: 'src/client/stylesheets/application.scss'
       }
     },

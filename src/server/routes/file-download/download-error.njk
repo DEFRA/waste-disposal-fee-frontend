@@ -1,0 +1,25 @@
+{% extends 'layouts/page.njk' %}
+
+{% block content %}
+  {{ appUserNav({ backLink: paths.home }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+      <p class="govuk-body-m">This file has not been downloaded.</p>
+
+      {#- With JavaScript, Try again goes back to the page the download was from: see src/client/javascripts/history-back.js -#}
+      {{ govukButton({
+        text: "Try again",
+        href: paths.home,
+        attributes: { "data-app-history-back": "" }
+      }) }}
+
+      <p class="govuk-body">
+        <a href="{{ paths.home }}" class="govuk-link">Return to the dashboard</a>
+      </p>
+    </div>
+  </div>
+
+  <script type="module" src="{{ getAssetPath('src/client/javascripts/history-back.js') }}"></script>
+{% endblock %}
