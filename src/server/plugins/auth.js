@@ -6,6 +6,7 @@ import { sessionKeys } from '#/server/common/constants/session-keys.js'
 import {
   authPaths,
   entraIdAuthProvider,
+  entraIdCredentialType,
   entraIdDiscoveryUri,
   entraIdScopes,
   getUserSession,
@@ -87,6 +88,11 @@ export const auth = {
         )
         return
       }
+
+      // A client secret set on CDP by mistake would replace the federated credential
+      server.logger.info(
+        `Signing in to Entra ID with a ${entraIdCredentialType()}`
+      )
 
       await server.register({
         plugin: hapiAuthOidcPlugin,

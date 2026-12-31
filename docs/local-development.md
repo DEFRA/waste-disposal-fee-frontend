@@ -62,7 +62,7 @@ Without the certificate, the app runs on plain HTTP, and Entra ID rejects the re
 
 ## Entra ID
 
-Fill in the `ENTRA_ID_*` settings in `.env` with the .NET frontend's app registration. Our own registration only has federated credentials for CDP, so it can't be used locally. The .NET frontend's values are in its user secrets:
+Fill in the `ENTRA_ID_*` settings in `.env` with the .NET frontend's app registration. Our own registration only has federated credentials for CDP, so it can't be used locally. Don't set `ENTRA_ID_CLIENT_SECRET` on CDP: when it's set, the app signs in with it instead of the federated credential, and logs which one it uses at start-up. The .NET frontend's values are in its user secrets:
 
 ```sh
 cd ../epr-calculator-frontend
