@@ -48,3 +48,28 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
+  journey-tests:
+    name: Run Journey Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The journey tests from the branch with this PR's name if they have one, and from main
+      # otherwise, so a change to both is tested together before either is merged
+      - name: Pick the journey tests' branch
+        id: journey-tests
+        run: |
+          if git ls-remote --exit-code --heads https://github.com/DEFRA/waste-disposal-fee-journey-tests "$GITHUB_HEAD_REF" > /dev/null; then
+            echo "ref=$GITHUB_HEAD_REF" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the journey tests
+        uses: actions/checkout@v7
+        with:
+          repository: DEFRA/waste-disposal-fee-journey-tests
+          ref: ${{ steps.journey-tests.outputs.ref }}
+          path: journey-tests
+
+      - name: Run the journey tests
+        uses: ./journey-tests/run-journey-tests
