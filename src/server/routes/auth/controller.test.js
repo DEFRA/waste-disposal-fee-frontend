@@ -54,6 +54,18 @@ describe('#auth', () => {
     expect(calculatorApi.getCalculatorRuns).not.toHaveBeenCalled()
   })
 
+  test('Should send a form posted by a user who is not signed in to sign in', async () => {
+    const { statusCode, headers } = await server.inject({
+      method: 'POST',
+      url: '/ChangeFinancialYear',
+      payload: { RelativeYear: '2026' }
+    })
+
+    expect(statusCode).toBe(statusCodes.redirect)
+    expect(headers.location).toBe('/auth/sign-in')
+    expect(calculatorApi.getRelativeYears).not.toHaveBeenCalled()
+  })
+
   test('Should not need sign in for the health check', async () => {
     const { statusCode } = await server.inject({
       method: 'GET',

@@ -128,6 +128,42 @@ describe('#changeFinancialYear', () => {
     )
   })
 
+  test.each([
+    {
+      url: '/ViewDefaultParameters',
+      apiCall: 'getDefaultParameters'
+    },
+    {
+      url: '/ViewLocalAuthorityDisposalCosts',
+      apiCall: 'getLocalAuthorityDisposalCosts'
+    }
+  ])('Should show the chosen year on $url', async ({ url, apiCall }) => {
+    await setYear({ RelativeYear: '2025' })
+
+    const { result } = await server.inject({
+      method: 'GET',
+      url,
+      headers: { cookie }
+    })
+
+    expect(calculatorApi[apiCall]).toHaveBeenCalledWith(accessToken, 2025)
+    expect(textOf(parseHtml(result).querySelector('main'))).toContain(
+      '2025 to 2026'
+    )
+  })
+
+  test('Should keep the year when the user returns to the home page without choosing', async () => {
+    await setYear({ RelativeYear: '2025' })
+    await getPage()
+
+    await server.inject({ method: 'GET', url: '/', headers: { cookie } })
+
+    expect(calculatorApi.hasDefaultParameters).toHaveBeenLastCalledWith(
+      accessToken,
+      2025
+    )
+  })
+
   test('Should not choose a year when the page opens again', async () => {
     await setYear({ RelativeYear: '2025' })
 
