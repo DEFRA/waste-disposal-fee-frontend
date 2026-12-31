@@ -15,3 +15,15 @@ export function currentRelativeYear(time, startingMonth) {
 export function financialYear(relativeYear) {
   return `${relativeYear} to ${relativeYear + 1}`
 }
+
+/**
+ * @returns the relative year the user chose, kept in the session, or the
+ * current one if they haven't chosen
+ */
+export function selectedRelativeYear({
+  sessionRelativeYear,
+  now,
+  startingMonth
+}) {
+  return sessionRelativeYear ?? currentRelativeYear(now, startingMonth)
+}

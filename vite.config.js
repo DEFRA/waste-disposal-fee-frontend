@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         htmlAssets: 'src/client/assets.html',
         application: 'src/client/javascripts/application.js',
+        csvUploadProcessing: 'src/client/javascripts/csv-upload-processing.js',
         applicationCss: 'src/client/stylesheets/application.scss'
       }
     },

@@ -143,6 +143,52 @@ export function hasDefaultParameters(accessToken, relativeYear) {
 }
 
 /**
+ * @returns the year's active default parameters, with createdAt as a Date,
+ * or null when they're not set or the API answers with an error status
+ */
+export async function getDefaultParameters(accessToken, relativeYear) {
+  const parameters = await getJson(
+    `v1/defaultParameterSetting/${relativeYear}`,
+    accessToken
+  )
+
+  return (
+    parameters?.map((parameter) => ({
+      ...parameter,
+      createdAt: parseUtcTimestamp(parameter.createdAt)
+    })) ?? null
+  )
+}
+
+/**
+ * Saves a new set of default parameters for the year, replacing the active
+ * set: { filename, relativeYear, parameters: [{ id, value }] }
+ * @returns { saved: true }, or { saved: false, body } with the API's answer
+ * to show its validation errors
+ */
+export async function saveDefaultParameters(accessToken, request) {
+  const url = apiUrl('v1/defaultParameterSetting')
+  const response = await fetchApi(url, {
+    method: 'PUT',
+    headers: tracingHeaders({
+      Accept: 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json'
+    }),
+    body: JSON.stringify(request)
+  })
+
+  if (response.ok) {
+    return { saved: true }
+  }
+
+  logger.error(
+    `Calculator API PUT ${url.pathname} failed (${response.status} ${response.statusText})`
+  )
+  return { saved: false, body: await response.text() }
+}
+
+/**
  * @returns whether the year has active disposal costs
  */
 export function hasLocalAuthorityDisposalCosts(accessToken, relativeYear) {
@@ -151,6 +197,8 @@ export function hasLocalAuthorityDisposalCosts(accessToken, relativeYear) {
 
 export const calculatorApi = {
   getCalculatorRuns,
+  getDefaultParameters,
   hasDefaultParameters,
-  hasLocalAuthorityDisposalCosts
+  hasLocalAuthorityDisposalCosts,
+  saveDefaultParameters
 }

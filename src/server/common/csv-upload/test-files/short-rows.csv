@@ -1,0 +1,5 @@
+Parameter Unique Ref,Parameter Type,Parameter Category,Valid Range From,Valid Range To,Parameter Value,Instructions
+COMC-AL,a
+COMC-FC,x,y,z,w,5,i
+COMC-GL
+COMC-PC,x,y,z,w,6,i

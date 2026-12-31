@@ -21,4 +21,11 @@ describe('User nav Component', () => {
     expect(textOf(document.body)).toBe('Back')
     expect(linkByText(document, 'Back').getAttribute('href')).toBe('/')
   })
+
+  test('Should keep its row but show nothing, when given neither', () => {
+    const document = renderComponent('user-nav', {})
+
+    expect(textOf(document.body)).toBe('')
+    expect(document.querySelector('.app-user-nav')).not.toBeNull()
+  })
 })

@@ -12,6 +12,7 @@ updates:
         applies-to: version-updates
         patterns:
           - '@hapi/*'
+          - 'joi'
         update-types:
           - 'minor'
           - 'patch'
@@ -86,6 +87,7 @@ updates:
           - 'nodemon'
           - 'npm-run-all'
           - 'lodash'
+          - 'csv-parse'
         update-types:
           - 'minor'
           - 'patch'

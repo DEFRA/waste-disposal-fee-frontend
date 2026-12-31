@@ -1,3 +1,5 @@
 export { default as assign } from 'lodash/assign.js'
+export { formatDecimal, formatMoney, formatPercent } from './format-decimal.js'
 export { formatNumber } from './format-number.js'
 export { formatNumericDateTime } from './format-numeric-date-time.js'
+export { formatTimeOnDate } from './format-time-on-date.js'

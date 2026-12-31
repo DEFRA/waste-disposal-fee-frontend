@@ -1,0 +1,81 @@
+{% extends 'layouts/page.njk' %}
+
+{% macro parameterValue(row) %}
+  {%- if row.format == "percent" -%}
+    {{ row.value | formatPercent }}
+  {%- elif row.format == "money" -%}
+    {{ row.value | formatMoney }}
+  {%- else -%}
+    {{ row.value }}
+  {%- endif -%}
+{% endmacro %}
+
+{% block content %}
+  {{ appUserNav({ backLink: paths.home }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <div class="govuk-!-margin-bottom-9">
+        <div class="govuk-caption-l govuk-!-margin-bottom-1">Financial year {{ financialYear }}</div>
+        <h1 class="govuk-heading-xl govuk-!-margin-bottom-4 app-nowrap-from-desktop">Default calculator parameters</h1>
+        {% if isSet %}
+          <p class="govuk-body app-nowrap-from-desktop">Last updated by {{ lastUpdatedBy }} at {{ lastUpdatedAt | formatTimeOnDate }}</p>
+        {% endif %}
+      </div>
+
+      {% if isSet %}
+        {% for section in sections %}
+          <h2 class="govuk-heading-l">{{ section.name }}</h2>
+          {% if section.tonnageRows %}
+            {% set tonnageTableRows = [] %}
+            {% for row in section.tonnageRows %}
+              {% set rowCount = tonnageTableRows.push([
+                { text: row.material, attributes: { id: "material_tonnage_header_row" } },
+                { text: row.red.value | formatDecimal(3), format: "numeric", attributes: { id: "parameter-value-" + row.red.id } },
+                { text: row.amber.value | formatDecimal(3), format: "numeric", attributes: { id: "parameter-value-" + row.amber.id } },
+                { text: row.green.value | formatDecimal(3), format: "numeric", attributes: { id: "parameter-value-" + row.green.id } }
+              ]) %}
+            {% endfor %}
+            {#- The BDD suite finds the rows by their repeated id: see ticket B in the PR -#}
+            {{ govukTable({
+              caption: "Late reporting tonnage default parameters with RAG modulation",
+              captionClasses: "govuk-visually-hidden",
+              firstCellIsHeader: true,
+              classes: "govuk-!-margin-bottom-9",
+              head: [
+                { text: "", attributes: { id: "material_tonnage_header" } },
+                { text: "Red", format: "numeric", attributes: { id: "red_tonnage_header" } },
+                { text: "Amber", format: "numeric", attributes: { id: "amber_tonnage_header" } },
+                { text: "Green", format: "numeric", attributes: { id: "green_tonnage_header" } }
+              ],
+              rows: tonnageTableRows
+            }) }}
+          {% else %}
+            {#- Not govukSummaryList: the BDD suite matches the value's class exactly. See ticket B in the PR -#}
+            <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+              {% for row in section.rows %}
+                <div class="govuk-summary-list__row">
+                  <dt class="govuk-summary-list__key">{{ row.category }}</dt>
+                  <dd class="govuk-summary-list__actions" id="parameter-value-{{ row.id }}">{{ parameterValue(row) }}</dd>
+                </div>
+              {% endfor %}
+            </dl>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <span class="govuk-caption-xl">Default parameters have not been set.</span>
+        <br>
+        <hr>
+        <p class="govuk-body govuk-!-margin-top-6 govuk-!-margin-bottom-8">You will need to upload a CSV file using the <a class="govuk-link" href="{{ paths.defaultParametersTemplate }}">default parameters template</a> to set them before you can run any calculations.</p>
+      {% endif %}
+
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: "Upload new parameters",
+          href: paths.defaultParametersUploadFile
+        }) }}
+        <a href="{{ paths.home }}" class="govuk-link">Back to dashboard</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -40,7 +40,8 @@ export const nunjucksConfig = {
       environment: nunjucksEnvironment
     },
     relativeTo: path.resolve(dirname, '../..'),
-    path: 'server/routes',
+    // Pages shared by several features, such as csv-upload, live in server/common
+    path: ['server/routes', 'server/common'],
     isCached: config.get('isProduction'),
     context
   }

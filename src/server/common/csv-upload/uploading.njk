@@ -1,0 +1,25 @@
+{% extends 'layouts/page.njk' %}
+
+{% block content %}
+  <h1 class="govuk-heading-l">Uploading file and validating data</h1>
+  {#- The script sends the file's values to be saved, then moves on: see src/client/javascripts/csv-upload-processing.js -#}
+  <div class="govuk-form-group"
+    data-module="app-csv-upload-processing"
+    data-process-url="{{ processUrl }}"
+    data-success-url="{{ successUrl }}"
+    data-error-url="{{ errorUrl }}"
+    data-csrf-token="{{ crumb }}"
+    data-payload="{{ payload }}">
+    <p class="govuk-body">This may take a few minutes. We'll refresh the page automatically until it is done.</p>
+    <br>
+    <p class="govuk-body">Do not close the page and do not refresh it yourself.</p>
+    <p>
+      <img src="{{ getAssetPath('src/client/assets/images/spinner.gif') }}" width="50" alt="spinning wheel to show the file is loading">
+    </p>
+  </div>
+{% endblock %}
+
+{% block bodyEnd %}
+  {{ super() }}
+  <script type="module" src="{{ getAssetPath('src/client/javascripts/csv-upload-processing.js') }}"></script>
+{% endblock %}
