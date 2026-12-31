@@ -5,5 +5,6 @@ export const sessionKeys = {
   user: 'user',
   authReturnUrl: 'authReturnUrl',
   relativeYear: 'relativeYear',
-  defaultParametersUploadErrors: 'defaultParametersUploadErrors'
+  defaultParametersUploadErrors: 'defaultParametersUploadErrors',
+  localAuthorityUploadErrors: 'localAuthorityUploadErrors'
 }

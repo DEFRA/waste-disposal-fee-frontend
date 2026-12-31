@@ -124,7 +124,7 @@ export async function viewDefaultParametersPage({
   const relativeYear = selectedRelativeYear({
     sessionRelativeYear,
     now,
-    startingMonth: relativeYearStartingMonth
+    relativeYearStartingMonth
   })
   const parameters = await calculatorApi.getDefaultParameters(
     accessToken,

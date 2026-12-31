@@ -15,6 +15,11 @@ export const paths = {
   defaultParametersConfirmation: '/DefaultParametersConfirmation',
   viewLocalAuthorityDisposalCosts: '/ViewLocalAuthorityDisposalCosts',
   localAuthorityUploadFile: '/LocalAuthorityUploadFile',
+  localAuthorityUpload: '/LocalAuthorityUploadFile/Upload',
+  localAuthorityProcess: '/LocalAuthorityUploadFile/Process',
+  localAuthorityUploadErrors: '/LocalAuthorityUploadFile/Errors',
+  localAuthorityTemplate: '/LocalAuthorityUploadFile/DownloadCsvTemplate',
+  localAuthorityConfirmation: '/LocalAuthorityConfirmation',
   runANewCalculation: '/RunANewCalculation',
   calculationRunDetails: (runId) => `/CalculationRunDetails/${runId}`
 }

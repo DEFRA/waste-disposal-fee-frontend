@@ -1,0 +1,54 @@
+{% extends 'layouts/page.njk' %}
+
+{% block content %}
+  {{ appUserNav({ backLink: paths.home }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <div class="govuk-!-margin-bottom-9">
+        <div class="govuk-caption-l govuk-!-margin-bottom-1">Financial year {{ financialYear }}</div>
+        <h1 class="govuk-heading-xl govuk-!-margin-bottom-4 app-nowrap-from-desktop">Local authority disposal costs</h1>
+        {% if isSet %}
+          <p class="govuk-body app-nowrap-from-desktop">Last updated by {{ lastUpdatedBy }} at {{ lastUpdatedAt | formatTimeOnDate }}</p>
+        {% endif %}
+      </div>
+
+      {% if isSet %}
+        {% for nation in nations %}
+          <h2 class="govuk-heading-l govuk-!-margin-top-3">{{ nation.name }}</h2>
+          {#- Not govukSummaryList: the BDD suite matches the cost's class exactly. See ticket B in the PR -#}
+          <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+            {% for row in nation.rows %}
+              <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">{{ row.material }}</dt>
+                <dd class="govuk-summary-list__actions" id="lapcap-value-{{ row.id }}">{{ row.totalCost | formatMoney }}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+        {% endfor %}
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Upload new costs",
+            href: paths.localAuthorityUploadFile
+          }) }}
+          <a href="{{ paths.home }}" class="govuk-link">Back to dashboard</a>
+        </div>
+      {% else %}
+        <span class="govuk-caption-xl">Local authority disposal cost data has not been updated yet.</span>
+        <br>
+        <hr>
+        <p class="govuk-body">You will need to download the most recent local authority disposal cost file and upload it here before you can run any calculations.</p>
+        <br><br>
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Upload local authority disposal costs",
+            href: paths.localAuthorityUploadFile
+          }) }}
+          <a href="{{ paths.home }}" class="govuk-link">Return to the dashboard</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

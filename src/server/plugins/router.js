@@ -2,6 +2,7 @@ import inert from '@hapi/inert'
 
 import { auth } from '../routes/auth/index.js'
 import { defaultParameters } from '../routes/default-parameters/index.js'
+import { localAuthorityDisposalCosts } from '../routes/local-authority-disposal-costs/index.js'
 import { health } from '../routes/health/index.js'
 import { home } from '../routes/home/index.js'
 import { standardError } from '../routes/standard-error/index.js'
@@ -22,6 +23,10 @@ export const router = {
         auth,
         { plugin: home, options: { calculatorApi, clock } },
         { plugin: defaultParameters, options: { calculatorApi, clock } },
+        {
+          plugin: localAuthorityDisposalCosts,
+          options: { calculatorApi, clock }
+        },
         standardError
       ])
 

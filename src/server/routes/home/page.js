@@ -1,6 +1,6 @@
 import {
-  currentRelativeYear,
-  financialYear
+  financialYear,
+  selectedRelativeYear
 } from '#/server/common/helpers/relative-year.js'
 import {
   lastPage,
@@ -42,8 +42,11 @@ export async function homePage({
   sessionRelativeYear,
   query
 }) {
-  const relativeYear =
-    sessionRelativeYear ?? currentRelativeYear(now, relativeYearStartingMonth)
+  const relativeYear = selectedRelativeYear({
+    sessionRelativeYear,
+    now,
+    relativeYearStartingMonth
+  })
   const sort = parseSort(query.sort)
   const pageSize = parsePageSize(query.pageSize)
 

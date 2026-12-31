@@ -55,7 +55,7 @@ export function showUploadPage({
   const relativeYear = selectedRelativeYear({
     sessionRelativeYear,
     now,
-    startingMonth: relativeYearStartingMonth
+    relativeYearStartingMonth
   })
 
   return { view: 'upload', viewModel: uploadPage({ upload, relativeYear }) }
@@ -73,7 +73,7 @@ export function showFileTooBig({
   const relativeYear = selectedRelativeYear({
     sessionRelativeYear,
     now,
-    startingMonth: relativeYearStartingMonth
+    relativeYearStartingMonth
   })
 
   return {
@@ -101,7 +101,7 @@ export function submitUpload({
   const relativeYear = selectedRelativeYear({
     sessionRelativeYear,
     now,
-    startingMonth: relativeYearStartingMonth
+    relativeYearStartingMonth
   })
 
   const problemsWithFile = fileErrors(file)
@@ -176,7 +176,7 @@ export function showUploadErrors({
   const relativeYear = selectedRelativeYear({
     sessionRelativeYear,
     now,
-    startingMonth: relativeYearStartingMonth
+    relativeYearStartingMonth
   })
 
   return {
@@ -196,7 +196,7 @@ export function showConfirmation({
     selectedRelativeYear({
       sessionRelativeYear,
       now,
-      startingMonth: relativeYearStartingMonth
+      relativeYearStartingMonth
     })
   )
   const title = upload.confirmation.title(year)

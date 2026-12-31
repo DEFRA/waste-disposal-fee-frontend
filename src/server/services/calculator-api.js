@@ -161,13 +161,12 @@ export async function getDefaultParameters(accessToken, relativeYear) {
 }
 
 /**
- * Saves a new set of default parameters for the year, replacing the active
- * set: { filename, relativeYear, parameters: [{ id, value }] }
+ * Saves a new set for the year at path, replacing the active set.
  * @returns { saved: true }, or { saved: false, body } with the API's answer
  * to show its validation errors
  */
-export async function saveDefaultParameters(accessToken, request) {
-  const url = apiUrl('v1/defaultParameterSetting')
+async function putSet(path, accessToken, body) {
+  const url = apiUrl(path)
   const response = await fetchApi(url, {
     method: 'PUT',
     headers: tracingHeaders({
@@ -175,7 +174,7 @@ export async function saveDefaultParameters(accessToken, request) {
       Authorization: `Bearer ${accessToken}`,
       'Content-Type': 'application/json'
     }),
-    body: JSON.stringify(request)
+    body: JSON.stringify(body)
   })
 
   if (response.ok) {
@@ -189,6 +188,54 @@ export async function saveDefaultParameters(accessToken, request) {
 }
 
 /**
+ * Saves a new set of default parameters for the year, replacing the active
+ * set: { filename, relativeYear, parameters: [{ id, value }] }
+ * @returns { saved: true }, or { saved: false, body } with the API's answer
+ */
+export function saveDefaultParameters(accessToken, request) {
+  return putSet('v1/defaultParameterSetting', accessToken, request)
+}
+
+/**
+ * @returns the year's active local authority disposal costs, in the order
+ * they were saved, with createdAt as a Date, or null when there are none or
+ * the API answers with an error status
+ */
+export async function getLocalAuthorityDisposalCosts(
+  accessToken,
+  relativeYear
+) {
+  const costs = await getJson(`v1/lapcapData/${relativeYear}`, accessToken)
+
+  return (
+    costs?.map((cost) => ({
+      ...cost,
+      createdAt: parseUtcTimestamp(cost.createdAt)
+    })) ?? null
+  )
+}
+
+/**
+ * Saves a new set of local authority disposal costs for the year, replacing
+ * the active set: { filename, relativeYear, values: [{ country, material,
+ * totalCost }] }, with each totalCost a decimal number in text. It's sent as
+ * a JSON number with exactly those digits. The .NET frontend's page passes
+ * each cost through a JavaScript number first, so it drops trailing zeros
+ * and digits past a double's precision; the API stores 3 decimal places, so
+ * the costs it accepts are saved the same.
+ * @returns { saved: true }, or { saved: false, body } with the API's answer
+ */
+export function saveLocalAuthorityDisposalCosts(accessToken, request) {
+  return putSet('v1/lapcapData', accessToken, {
+    ...request,
+    values: request.values.map((value) => ({
+      ...value,
+      totalCost: JSON.rawJSON(value.totalCost)
+    }))
+  })
+}
+
+/**
  * @returns whether the year has active disposal costs
  */
 export function hasLocalAuthorityDisposalCosts(accessToken, relativeYear) {
@@ -198,7 +245,9 @@ export function hasLocalAuthorityDisposalCosts(accessToken, relativeYear) {
 export const calculatorApi = {
   getCalculatorRuns,
   getDefaultParameters,
+  getLocalAuthorityDisposalCosts,
   hasDefaultParameters,
   hasLocalAuthorityDisposalCosts,
-  saveDefaultParameters
+  saveDefaultParameters,
+  saveLocalAuthorityDisposalCosts
 }

@@ -1,0 +1,348 @@
+{
+  "all-blank.csv": {
+    "contentErrors": [
+      "The total cost for Aluminium in England is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Fibre composite in England is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Glass in England is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Paper or card in England is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Plastic in England is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Steel in England is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Wood in England is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Other materials in England is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Aluminium in Northern Ireland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Fibre composite in Northern Ireland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Glass in Northern Ireland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Paper or card in Northern Ireland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Plastic in Northern Ireland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Steel in Northern Ireland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Wood in Northern Ireland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Other materials in Northern Ireland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Aluminium in Scotland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Fibre composite in Scotland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Glass in Scotland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Paper or card in Scotland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Plastic in Scotland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Steel in Scotland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Wood in Scotland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Other materials in Scotland is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Aluminium in Wales is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Fibre composite in Wales is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Glass in Wales is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Paper or card in Wales is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Plastic in Wales is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Steel in Wales is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Wood in Wales is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Other materials in Wales is invalid. The cost can only contain the numbers, commas and decimal points."
+    ]
+  },
+  "all-materials.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "country": "England",
+        "material": "Aluminium",
+        "totalCost": "1"
+      },
+      {
+        "country": "England",
+        "material": "Fibre composite",
+        "totalCost": "2.50"
+      },
+      {
+        "country": "England",
+        "material": "Glass",
+        "totalCost": "3000.00"
+      },
+      {
+        "country": "England",
+        "material": "Paper or card",
+        "totalCost": "-4"
+      },
+      {
+        "country": "England",
+        "material": "Plastic",
+        "totalCost": "-5"
+      },
+      {
+        "country": "England",
+        "material": "Steel",
+        "totalCost": "6"
+      },
+      {
+        "country": "England",
+        "material": "Wood",
+        "totalCost": "75"
+      },
+      {
+        "country": "England",
+        "material": "Other materials",
+        "totalCost": "8"
+      },
+      {
+        "country": "Northern Ireland",
+        "material": "Aluminium",
+        "totalCost": "9.50"
+      },
+      {
+        "country": "Northern Ireland",
+        "material": "Fibre composite",
+        "totalCost": "10000.00"
+      },
+      {
+        "country": "Northern Ireland",
+        "material": "Glass",
+        "totalCost": "-11"
+      },
+      {
+        "country": "Northern Ireland",
+        "material": "Paper or card",
+        "totalCost": "-12"
+      },
+      {
+        "country": "Northern Ireland",
+        "material": "Plastic",
+        "totalCost": "13"
+      },
+      {
+        "country": "Northern Ireland",
+        "material": "Steel",
+        "totalCost": "145"
+      },
+      {
+        "country": "Northern Ireland",
+        "material": "Wood",
+        "totalCost": "15"
+      },
+      {
+        "country": "Northern Ireland",
+        "material": "Other materials",
+        "totalCost": "16"
+      },
+      {
+        "country": "Scotland",
+        "material": "Aluminium",
+        "totalCost": "17000.00"
+      },
+      {
+        "country": "Scotland",
+        "material": "Fibre composite",
+        "totalCost": "-18"
+      },
+      {
+        "country": "Scotland",
+        "material": "Glass",
+        "totalCost": "-19"
+      },
+      {
+        "country": "Scotland",
+        "material": "Paper or card",
+        "totalCost": "20"
+      },
+      {
+        "country": "Scotland",
+        "material": "Plastic",
+        "totalCost": "215"
+      },
+      {
+        "country": "Scotland",
+        "material": "Steel",
+        "totalCost": "22"
+      },
+      {
+        "country": "Scotland",
+        "material": "Wood",
+        "totalCost": "23"
+      },
+      {
+        "country": "Scotland",
+        "material": "Other materials",
+        "totalCost": "24.50"
+      },
+      {
+        "country": "Wales",
+        "material": "Aluminium",
+        "totalCost": "-25"
+      },
+      {
+        "country": "Wales",
+        "material": "Fibre composite",
+        "totalCost": "-26"
+      },
+      {
+        "country": "Wales",
+        "material": "Glass",
+        "totalCost": "27"
+      },
+      {
+        "country": "Wales",
+        "material": "Paper or card",
+        "totalCost": "285"
+      },
+      {
+        "country": "Wales",
+        "material": "Plastic",
+        "totalCost": "29"
+      },
+      {
+        "country": "Wales",
+        "material": "Steel",
+        "totalCost": "30"
+      },
+      {
+        "country": "Wales",
+        "material": "Wood",
+        "totalCost": "31.50"
+      },
+      {
+        "country": "Wales",
+        "material": "Other materials",
+        "totalCost": "32000.00"
+      }
+    ]
+  },
+  "bad-quote-after-invalid.csv": {
+    "contentErrors": [
+      "Row 3 could not be read.",
+      "The total cost for Glass in England is invalid. The cost can only contain the numbers, commas and decimal points."
+    ]
+  },
+  "blank-both.csv": {
+    "contentErrors": [
+      "The total cost for unknown in unknown is invalid. The cost can only contain the numbers, commas and decimal points."
+    ]
+  },
+  "blank-country.csv": {
+    "contentErrors": [
+      "The total cost for Glass in unknown is invalid. The cost can only contain the numbers, commas and decimal points."
+    ]
+  },
+  "blank-material.csv": {
+    "contentErrors": [
+      "The total cost for unknown in England is invalid. The cost can only contain the numbers, commas and decimal points."
+    ]
+  },
+  "blank-rows.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "country": "England",
+        "material": "Glass",
+        "totalCost": "5"
+      }
+    ]
+  },
+  "bom-crlf.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "country": "England",
+        "material": "Glass",
+        "totalCost": "1.50"
+      },
+      {
+        "country": "Wales",
+        "material": "Wood",
+        "totalCost": "2000"
+      }
+    ]
+  },
+  "columns-reordered.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "country": "England",
+        "material": "Glass",
+        "totalCost": "5"
+      }
+    ]
+  },
+  "empty.csv": {
+    "contentErrors": [],
+    "records": []
+  },
+  "extra-columns.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "country": "England",
+        "material": "Glass",
+        "totalCost": "5"
+      }
+    ]
+  },
+  "header-forms.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "country": "England",
+        "material": "Glass",
+        "totalCost": "5"
+      }
+    ]
+  },
+  "header-hyphen.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "country": "England",
+        "material": "Glass",
+        "totalCost": "5"
+      }
+    ]
+  },
+  "header-only.csv": {
+    "contentErrors": [],
+    "records": []
+  },
+  "invalid-several.csv": {
+    "contentErrors": [
+      "The total cost for Glass in England is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "The total cost for Wood in Scotland is invalid. The cost can only contain the numbers, commas and decimal points."
+    ]
+  },
+  "invalid-then-short.csv": {
+    "contentErrors": [
+      "The total cost for Glass in England is invalid. The cost can only contain the numbers, commas and decimal points.",
+      "Row 3 does not have a value for every column.",
+      "The total cost for Wood in Scotland is invalid. The cost can only contain the numbers, commas and decimal points."
+    ]
+  },
+  "missing-all-headers.csv": {
+    "contentErrors": [
+      "Header 'country' is missing.",
+      "Header 'material' is missing.",
+      "Header 'total_cost' is missing."
+    ]
+  },
+  "missing-total-cost-header.csv": {
+    "contentErrors": ["Header 'total_cost' is missing."]
+  },
+  "short-row.csv": {
+    "contentErrors": ["Row 2 does not have a value for every column."]
+  },
+  "space-country.csv": {
+    "contentErrors": [
+      "The total cost for Glass in unknown is invalid. The cost can only contain the numbers, commas and decimal points."
+    ]
+  },
+  "unquoted-thousands.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "country": "England",
+        "material": "Aluminium",
+        "totalCost": "1"
+      }
+    ]
+  },
+  "whitespace-names.csv": {
+    "contentErrors": [],
+    "records": [
+      {
+        "country": " England ",
+        "material": " Glass ",
+        "totalCost": "5"
+      }
+    ]
+  }
+}

@@ -3,9 +3,11 @@ import { getTraceId } from '@defra/hapi-tracing'
 import {
   getCalculatorRuns,
   getDefaultParameters,
+  getLocalAuthorityDisposalCosts,
   hasDefaultParameters,
   hasLocalAuthorityDisposalCosts,
-  saveDefaultParameters
+  saveDefaultParameters,
+  saveLocalAuthorityDisposalCosts
 } from '#/server/services/calculator-api.js'
 
 const mockLoggerError = vi.fn()
@@ -373,6 +375,75 @@ describe('#calculatorApi', () => {
         saveDefaultParameters('user-token', request)
       ).rejects.toThrow(
         'Calculator API /v1/defaultParameterSetting could not be reached (fetch failed: ECONNREFUSED)'
+      )
+    })
+  })
+
+  describe('#getLocalAuthorityDisposalCosts', () => {
+    const cost = {
+      id: 1,
+      relativeYear: 2026,
+      createdBy: 'Test User',
+      createdAt: '2026-11-26T16:20:00',
+      effectiveFrom: '2026-11-26T16:20:00',
+      lapcapDataMasterId: 7,
+      lapcapTempUniqueRef: 'ENG-AL',
+      country: 'England',
+      material: 'Aluminium',
+      totalCost: 5000.5
+    }
+
+    test("Should ask for the year's costs as the user, reading createdAt as UTC", async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse([cost]))
+
+      const costs = await getLocalAuthorityDisposalCosts('user-token', 2026)
+
+      const [url, request] = fetchSpy.mock.calls[0]
+      expect(url.href).toBe('https://calculator-api.test/v1/lapcapData/2026')
+      expect(request.headers.Authorization).toBe('Bearer user-token')
+      expect(costs).toEqual([
+        { ...cost, createdAt: new Date(Date.UTC(2026, 10, 26, 16, 20)) }
+      ])
+    })
+
+    test('Should return null when the API answers with an error status', async () => {
+      fetchSpy.mockResolvedValueOnce(jsonResponse('No data', 404))
+
+      await expect(
+        getLocalAuthorityDisposalCosts('user-token', 2026)
+      ).resolves.toBe(null)
+    })
+  })
+
+  describe('#saveLocalAuthorityDisposalCosts', () => {
+    const request = {
+      filename: 'costs.csv',
+      relativeYear: 2026,
+      values: [
+        { country: 'England', material: 'Glass', totalCost: '1000.50' },
+        {
+          country: 'Wales',
+          material: 'Wood',
+          totalCost: '12345678901234567890.123456789'
+        }
+      ]
+    }
+
+    test('Should send each total cost as a JSON number with exactly its digits', async () => {
+      fetchSpy.mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+      await expect(
+        saveLocalAuthorityDisposalCosts('user-token', request)
+      ).resolves.toEqual({ saved: true })
+
+      const [url, sent] = fetchSpy.mock.calls[0]
+      expect(url.href).toBe('https://calculator-api.test/v1/lapcapData')
+      expect(sent.method).toBe('PUT')
+      expect(sent.headers.Authorization).toBe('Bearer user-token')
+      expect(sent.body).toBe(
+        '{"filename":"costs.csv","relativeYear":2026,"values":[' +
+          '{"country":"England","material":"Glass","totalCost":1000.50},' +
+          '{"country":"Wales","material":"Wood","totalCost":12345678901234567890.123456789}]}'
       )
     })
   })
