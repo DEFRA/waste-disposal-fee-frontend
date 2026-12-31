@@ -22,6 +22,15 @@ describe('User nav Component', () => {
     expect(linkByText(document, 'Back').getAttribute('href')).toBe('/')
   })
 
+  test("Should show the back link's own text, when given one", () => {
+    const document = renderComponent('user-nav', {
+      backLink: '/',
+      backLinkText: 'Return to dashboard'
+    })
+
+    expect(textOf(document.body)).toBe('Return to dashboard')
+  })
+
   test('Should keep its row but show nothing, when given neither', () => {
     const document = renderComponent('user-nav', {})
 

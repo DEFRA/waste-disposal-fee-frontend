@@ -2,8 +2,9 @@ import { audit } from '@defra/cdp-auditing'
 import { getTraceId } from '@defra/hapi-tracing'
 
 /**
- * Sign-in and sign-out events, written to CDP's audit stream, separate from
- * the application logs. Locally they're printed to the console.
+ * Sign-in, sign-out and access denied events, written to CDP's audit stream,
+ * separate from the application logs. Locally they're printed to the console.
+ * The user's roles show why they were let in or not.
  *
  * Fields follow Elastic Common Schema (ECS), like our logs. trace.id is CDP's
  * request ID, to find the request in the application logs.
@@ -14,7 +15,9 @@ function auditEvent(event, user, message) {
   audit(
     {
       event,
-      ...(user && { user: { id: user.id, name: user.name } }),
+      ...(user && {
+        user: { id: user.id, name: user.name, roles: user.roles }
+      }),
       ...(traceId && { trace: { id: traceId } })
     },
     message
@@ -30,6 +33,14 @@ export function auditSignInFailure(reason) {
     { action: 'sign-in', outcome: 'failure', reason },
     undefined,
     'User could not sign in'
+  )
+}
+
+export function auditAccessDenied(user) {
+  auditEvent(
+    { action: 'access', outcome: 'failure', reason: 'missing role' },
+    user,
+    'User was denied access'
   )
 }
 

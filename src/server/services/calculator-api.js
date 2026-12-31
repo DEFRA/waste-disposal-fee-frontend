@@ -242,10 +242,19 @@ export function hasLocalAuthorityDisposalCosts(accessToken, relativeYear) {
   return hasList(`v1/lapcapData/${relativeYear}`, accessToken)
 }
 
+/**
+ * @returns the relative years the API lists, or none when it answers with an
+ * error status, as the .NET frontend does
+ */
+export async function getRelativeYears(accessToken) {
+  return (await getJson('v1/RelativeYears', accessToken)) ?? []
+}
+
 export const calculatorApi = {
   getCalculatorRuns,
   getDefaultParameters,
   getLocalAuthorityDisposalCosts,
+  getRelativeYears,
   hasDefaultParameters,
   hasLocalAuthorityDisposalCosts,
   saveDefaultParameters,

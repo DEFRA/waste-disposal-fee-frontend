@@ -78,7 +78,7 @@ dotnet user-secrets list --project src/EPR.Calculator.Frontend
 
 Don't commit `.env`, or paste its values anywhere.
 
-To use the API, you need the `SASuperUser` role. If you're signed in but the API returns `403 Forbidden`, ask a colleague which Entra ID group gives you the role.
+To use the service, you need the `SASuperUser` role on the app registration you sign in with, and on the Calculator API's. Without the first, you see "You do not have permission to access this service" after signing in; without the second, the API returns `403 Forbidden`. Ask a colleague which Entra ID group gives you the role.
 
 ## Calling the API locally
 
@@ -137,7 +137,8 @@ This builds the client assets and runs with `NODE_ENV=production`: Redis session
 | "Sorry, there is a problem with the service", logged with `fetch failed: ECONNREFUSED`                | The API isn't running at `CALCULATOR_API_BASE_URL`                                                                                              |
 | "Sorry, there is a problem with the service", logged with `fetch failed: DEPTH_ZERO_SELF_SIGNED_CERT` | The app doesn't trust the API's certificate. Run `npm run setup:api-cert` and restart, or use the Docker API on HTTP                            |
 | "Sorry, there is a problem with the service", logged with `401 Unauthorized`                          | The API rejected the token: usually `ENTRA_ID_API_SCOPE` is for a different API, or the API's `AzureAd` settings are for a different tenant     |
-| "Sorry, there is a problem with the service", logged with `403 Forbidden`                             | You don't have the `SASuperUser` role                                                                                                           |
+| "Sorry, there is a problem with the service", logged with `403 Forbidden`                             | You don't have the `SASuperUser` role on the Calculator API's app registration                                                                  |
+| "You do not have permission to access this service"                                                   | You don't have the `SASuperUser` role on the app registration you signed in with                                                                |
 | `EADDRINUSE: address already in use 0.0.0.0:7164`                                                     | Something else is on port 7164, probably another copy of this app. Stop it                                                                      |
 | A test fails with `EADDRINUSE … 3000`                                                                 | One template test starts a real server on port 3000. Stop anything using that port                                                              |
 | `npm warn Unknown project config "min-release-age"`                                                   | The template's `.npmrc` uses a setting from a newer npm. Harmless                                                                               |

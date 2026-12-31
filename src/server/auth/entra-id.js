@@ -9,7 +9,8 @@ export const authPaths = {
   signIn: '/auth/sign-in',
   callback: '/signin-oidc',
   signOut: '/Account/SignOut',
-  signedOut: '/Account/SignedOut'
+  signedOut: '/Account/SignedOut',
+  accessDenied: '/Account/AccessDenied'
 }
 
 export const entraIdSettings = {
@@ -94,15 +95,36 @@ export function entraIdScopes() {
 
 /**
  * Builds the session from the tokens @defra/hapi-auth-oidc returns after
- * sign-in. id is the user's Entra ID object ID.
+ * sign-in, and the ID token's verified claims. id is the user's Entra ID
+ * object ID, and roles their app roles on this frontend's app registration.
  */
 export function createUserSession({ accessToken, refreshToken, claims }) {
   return {
     id: claims.oid,
     name: claims.name ?? claims.preferred_username,
+    roles: claims.roles ?? [],
     accessToken,
     refreshToken
   }
+}
+
+export function hasRequiredRole(session) {
+  return session.roles.includes(config.get('entraId.requiredRole'))
+}
+
+/**
+ * A session without roles can't be checked, so its user signs in again.
+ */
+export function hasRoles(session) {
+  return Array.isArray(session.roles)
+}
+
+/**
+ * The access denied page's URL names the page the user asked for, as the
+ * .NET frontend's does, though the page doesn't use it.
+ */
+export function accessDeniedUrl(returnUrl) {
+  return `${authPaths.accessDenied}?ReturnUrl=${encodeURIComponent(returnUrl)}`
 }
 
 /**

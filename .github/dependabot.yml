@@ -21,6 +21,8 @@ updates:
         applies-to: version-updates
         patterns:
           - '@defra/*'
+          # Must match @defra/hapi-auth-oidc's, or its ID token signature check is lost
+          - 'openid-client'
         exclude-patterns:
           - '@defra/hapi-connect'
         update-types:

@@ -5,6 +5,7 @@
     {% if params.backLink %}
       {{ govukBackLink({
         href: params.backLink,
+        text: params.backLinkText,
         classes: "govuk-!-margin-top-0 govuk-!-margin-bottom-0"
       }) }}
     {% elif params.financialYear %}

@@ -254,7 +254,20 @@ export const config = convict({
       format: String,
       default: '',
       env: 'ENTRA_ID_API_SCOPE'
+    },
+    requiredRole: {
+      doc: "App role a user needs on this frontend's app registration to use the service",
+      format: String,
+      default: 'SASuperUser',
+      env: 'ENTRA_ID_REQUIRED_ROLE'
     }
+  },
+  accessRequestInstructionsUrl: {
+    doc: 'Page explaining how to request access, linked from the access denied page',
+    format: String,
+    default:
+      'https://eaflood.atlassian.net/wiki/pages/viewpage.action?pageId=6494654381',
+    env: 'ACCESS_REQUEST_INSTRUCTIONS_URL'
   },
   calculatorApi: {
     baseUrl: {

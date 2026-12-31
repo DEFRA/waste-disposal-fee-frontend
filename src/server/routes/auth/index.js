@@ -1,5 +1,6 @@
 import { authPaths, isEntraIdConfigured } from '#/server/auth/entra-id.js'
 import {
+  accessDeniedController,
   callbackController,
   notConfiguredController,
   signInController,
@@ -41,6 +42,11 @@ export const auth = {
           method: 'GET',
           path: authPaths.signedOut,
           ...signedOutController
+        },
+        {
+          method: 'GET',
+          path: authPaths.accessDenied,
+          ...accessDeniedController
         }
       ])
     }

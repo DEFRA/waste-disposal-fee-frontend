@@ -7,8 +7,10 @@ import { sessionCookie, signIn } from '#/test-helpers/sign-in.js'
 import {
   entraIdUrls,
   fakeAccessToken,
-  fakeEntraIdFetch
+  fakeEntraIdFetch,
+  fakeJwt
 } from '#/test-helpers/fake-entra-id.js'
+import { sessionKeys } from '#/server/common/constants/session-keys.js'
 import { stubCalculatorApi } from '#/test-helpers/stub-calculator-api.js'
 import { linkByText, parseHtml, textOf } from '#/test-helpers/html.js'
 
@@ -50,6 +52,18 @@ describe('#auth', () => {
     expect(statusCode).toBe(statusCodes.redirect)
     expect(headers.location).toBe('/auth/sign-in')
     expect(calculatorApi.getCalculatorRuns).not.toHaveBeenCalled()
+  })
+
+  test('Should send a form posted by a user who is not signed in to sign in', async () => {
+    const { statusCode, headers } = await server.inject({
+      method: 'POST',
+      url: '/ChangeFinancialYear',
+      payload: { RelativeYear: '2026' }
+    })
+
+    expect(statusCode).toBe(statusCodes.redirect)
+    expect(headers.location).toBe('/auth/sign-in')
+    expect(calculatorApi.getRelativeYears).not.toHaveBeenCalled()
   })
 
   test('Should not need sign in for the health check', async () => {
@@ -138,7 +152,11 @@ describe('#auth', () => {
     expect(audit).toHaveBeenCalledWith(
       {
         event: { action: 'sign-in', outcome: 'success' },
-        user: { id: 'user-object-id', name: 'Jo Bloggs' }
+        user: {
+          id: 'user-object-id',
+          name: 'Jo Bloggs',
+          roles: ['SASuperUser']
+        }
       },
       'User signed in'
     )
@@ -205,7 +223,11 @@ describe('#auth', () => {
     expect(audit).toHaveBeenCalledWith(
       {
         event: { action: 'sign-out', outcome: 'success', reason: 'user' },
-        user: { id: 'user-object-id', name: 'Jo Bloggs' }
+        user: {
+          id: 'user-object-id',
+          name: 'Jo Bloggs',
+          roles: ['SASuperUser']
+        }
       },
       'User signed out'
     )
@@ -313,10 +335,256 @@ describe('#auth', () => {
           outcome: 'success',
           reason: 'token refresh failed'
         },
-        user: { id: 'user-object-id', name: 'Jo Bloggs' }
+        user: {
+          id: 'user-object-id',
+          name: 'Jo Bloggs',
+          roles: ['SASuperUser']
+        }
       },
       'User was signed out'
     )
+  })
+
+  test('Should send the user to sign in again when a refreshed ID token is not signed', async () => {
+    const { cookie } = await signIn(server, {
+      accessToken: fakeAccessToken({ expiresIn: 60 })
+    })
+    fetchSpy.mockImplementation(
+      fakeEntraIdFetch({ signIdToken: async (claims) => fakeJwt(claims) })
+    )
+
+    const { headers } = await server.inject({
+      method: 'GET',
+      url: '/',
+      headers: { cookie }
+    })
+
+    expect(headers.location).toBe('/auth/sign-in')
+  })
+
+  test('Should not sign in with an ID token Entra ID did not sign', async () => {
+    const { response, cookie } = await signIn(server, {
+      signIdToken: async (claims) => fakeJwt(claims)
+    })
+
+    expect(response.statusCode).toBe(statusCodes.unauthorized)
+    expect(response.result).toEqual(
+      expect.stringContaining('Sorry, you could not be signed in')
+    )
+    expect(audit).toHaveBeenCalledWith(
+      {
+        event: {
+          action: 'sign-in',
+          outcome: 'failure',
+          reason: expect.any(String)
+        }
+      },
+      'User could not sign in'
+    )
+
+    const afterSignIn = await server.inject({
+      method: 'GET',
+      url: '/',
+      headers: { cookie }
+    })
+
+    expect(afterSignIn.headers.location).toBe('/auth/sign-in')
+  })
+
+  describe('When the user does not have the role', () => {
+    let cookie
+
+    beforeEach(async () => {
+      ;({ cookie } = await signIn(server, { claims: { roles: [] } }))
+    })
+
+    test.each([
+      { url: '/', returnUrl: '%2F' },
+      {
+        url: '/ChangeFinancialYear?x=1',
+        returnUrl: '%2FChangeFinancialYear%3Fx%3D1'
+      },
+      { url: '/StandardError', returnUrl: '%2FStandardError' }
+    ])(
+      'Should send them from $url to the access denied page, and audit it',
+      async ({ url, returnUrl }) => {
+        const { statusCode, headers } = await server.inject({
+          method: 'GET',
+          url,
+          headers: { cookie }
+        })
+
+        expect(statusCode).toBe(statusCodes.redirect)
+        expect(headers.location).toBe(
+          `/Account/AccessDenied?ReturnUrl=${returnUrl}`
+        )
+        expect(audit).toHaveBeenCalledWith(
+          {
+            event: {
+              action: 'access',
+              outcome: 'failure',
+              reason: 'missing role'
+            },
+            user: { id: 'user-object-id', name: 'Jo Bloggs', roles: [] }
+          },
+          'User was denied access'
+        )
+        expect(calculatorApi.getCalculatorRuns).not.toHaveBeenCalled()
+      }
+    )
+
+    test('Should send a form they post to the access denied page', async () => {
+      const { statusCode, headers } = await server.inject({
+        method: 'POST',
+        url: '/ChangeFinancialYear',
+        headers: { cookie },
+        payload: { RelativeYear: '2026' }
+      })
+
+      expect(statusCode).toBe(statusCodes.redirect)
+      expect(headers.location).toBe(
+        '/Account/AccessDenied?ReturnUrl=%2FChangeFinancialYear'
+      )
+    })
+
+    test('Should let them sign out', async () => {
+      const { statusCode, headers } = await server.inject({
+        method: 'GET',
+        url: '/Account/SignOut',
+        headers: { cookie }
+      })
+
+      expect(statusCode).toBe(statusCodes.redirect)
+      expect(headers.location).toContain('/oauth2/v2.0/logout')
+    })
+
+    test('Should show the access denied page, with who is signed in', async () => {
+      const { statusCode, result } = await server.inject({
+        method: 'GET',
+        url: '/Account/AccessDenied?ReturnUrl=%2F',
+        headers: { cookie }
+      })
+      const document = parseHtml(result)
+
+      expect(statusCode).toBe(statusCodes.forbidden)
+      expect(textOf(document.querySelector('#account-menu'))).toContain(
+        'Jo Bloggs'
+      )
+      expect(linkByText(document, 'Sign out')).not.toBeNull()
+    })
+  })
+
+  test('Should send a user whose ID token has no roles to the access denied page', async () => {
+    const { cookie } = await signIn(server, { claims: { roles: undefined } })
+
+    const { headers } = await server.inject({
+      method: 'GET',
+      url: '/',
+      headers: { cookie }
+    })
+
+    expect(headers.location).toBe('/Account/AccessDenied?ReturnUrl=%2F')
+  })
+
+  test('Should let a user with the role in', async () => {
+    const { cookie } = await signIn(server)
+
+    const { statusCode } = await server.inject({
+      method: 'GET',
+      url: '/',
+      headers: { cookie }
+    })
+
+    expect(statusCode).toBe(statusCodes.ok)
+  })
+
+  test('Should show the access denied page without signing in', async () => {
+    const { statusCode, result } = await server.inject({
+      method: 'GET',
+      url: '/Account/AccessDenied'
+    })
+    const document = parseHtml(result)
+
+    expect(statusCode).toBe(statusCodes.forbidden)
+    expect(document.title).toBe(
+      'You do not have permission to access this service - Calculate waste disposal fees'
+    )
+    expect(textOf(document.querySelector('h1'))).toBe(
+      'You do not have permission to access this service'
+    )
+    expect(textOf(document.querySelector('main'))).toBe(
+      'You do not have permission to access this service ' +
+        'Your account does not have access to this service. ' +
+        'How to request access ' +
+        'Ask a Defra colleague with access to ServiceNow to request access to Calculate waste disposal fees for you. ' +
+        'If you have access to ServiceNow, you can follow the instructions to submit the request yourself. ' +
+        'Read the access request instructions (opens in a new tab)'
+    )
+    const instructions = linkByText(
+      document,
+      'Read the access request instructions (opens in a new tab)'
+    )
+    expect(instructions.getAttribute('href')).toBe(
+      config.get('accessRequestInstructionsUrl')
+    )
+    expect(instructions.getAttribute('target')).toBe('_blank')
+    expect(instructions.getAttribute('rel')).toBe('noreferrer noopener')
+    expect(document.querySelector('#account-menu')).toBeNull()
+  })
+
+  test("Should show the service's name on the access denied page, not as a link", async () => {
+    const { result } = await server.inject({
+      method: 'GET',
+      url: '/Account/AccessDenied'
+    })
+    const document = parseHtml(result)
+
+    expect(
+      textOf(document.querySelector('.govuk-service-navigation__service-name'))
+    ).toBe('Calculate waste disposal fees')
+    expect(
+      linkByText(document, 'Calculate waste disposal fees')
+    ).toBeUndefined()
+  })
+})
+
+describe('#auth with a session from before roles were kept', () => {
+  let server
+
+  beforeAll(async () => {
+    server = await createServer({ calculatorApi: stubCalculatorApi() })
+    server.route({
+      method: 'GET',
+      path: '/test/forget-roles',
+      handler(request) {
+        const { roles, ...user } = request.yar.get(sessionKeys.user)
+        request.yar.set(sessionKeys.user, user)
+        return 'ok'
+      }
+    })
+    await server.initialize()
+  })
+
+  afterAll(async () => {
+    await server.stop({ timeout: 0 })
+  })
+
+  test('Should send the user to sign in again', async () => {
+    const { cookie } = await signIn(server)
+    await server.inject({
+      method: 'GET',
+      url: '/test/forget-roles',
+      headers: { cookie }
+    })
+
+    const { statusCode, headers } = await server.inject({
+      method: 'GET',
+      url: '/ChangeFinancialYear',
+      headers: { cookie }
+    })
+
+    expect(statusCode).toBe(statusCodes.redirect)
+    expect(headers.location).toBe('/auth/sign-in')
   })
 })
 

@@ -1,6 +1,7 @@
 import inert from '@hapi/inert'
 
 import { auth } from '../routes/auth/index.js'
+import { changeFinancialYear } from '../routes/change-financial-year/index.js'
 import { defaultParameters } from '../routes/default-parameters/index.js'
 import { localAuthorityDisposalCosts } from '../routes/local-authority-disposal-costs/index.js'
 import { health } from '../routes/health/index.js'
@@ -22,6 +23,7 @@ export const router = {
       await server.register([
         auth,
         { plugin: home, options: { calculatorApi, clock } },
+        { plugin: changeFinancialYear, options: { calculatorApi, clock } },
         { plugin: defaultParameters, options: { calculatorApi, clock } },
         {
           plugin: localAuthorityDisposalCosts,

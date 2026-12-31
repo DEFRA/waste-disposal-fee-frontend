@@ -1,15 +1,23 @@
 import { hapiAuthOidcPlugin } from '@defra/hapi-auth-oidc'
+import { enableNonRepudiationChecks } from 'openid-client'
 
 import { config } from '#/config/config.js'
-import { auditSignOut, signOutReasons } from '#/server/auth/audit.js'
+import {
+  auditAccessDenied,
+  auditSignOut,
+  signOutReasons
+} from '#/server/auth/audit.js'
 import { sessionKeys } from '#/server/common/constants/session-keys.js'
 import {
+  accessDeniedUrl,
   authPaths,
   entraIdAuthProvider,
   entraIdCredentialType,
   entraIdDiscoveryUri,
   entraIdScopes,
   getUserSession,
+  hasRequiredRole,
+  hasRoles,
   isEntraIdConfigured,
   isSafeReturnUrl,
   missingEntraIdSettings,
@@ -23,16 +31,24 @@ const publicPaths = new Set([
   '/favicon.ico',
   authPaths.signIn,
   authPaths.callback,
-  authPaths.signedOut
+  authPaths.signedOut,
+  authPaths.accessDenied
 ])
+
+// A user without the role can still sign out
+const pathsForAnyRole = new Set([authPaths.signOut])
 
 function isPublicPath(path) {
   const assetPath = config.get('assetPath')
   return publicPaths.has(path) || path.startsWith(`${assetPath}/`)
 }
 
+function requestedUrl(request) {
+  return `${request.path}${request.url.search}`
+}
+
 function redirectToSignIn(request, h) {
-  const returnUrl = `${request.path}${request.url.search}`
+  const returnUrl = requestedUrl(request)
   if (isSafeReturnUrl(returnUrl)) {
     request.yar.set(sessionKeys.authReturnUrl, returnUrl)
   }
@@ -41,8 +57,9 @@ function redirectToSignIn(request, h) {
 }
 
 /**
- * Every page needs a signed-in user. Refreshes the user's access token
- * shortly before it expires, so controllers can always use it.
+ * Every page needs a signed-in user with the required role. Refreshes the
+ * user's access token shortly before it expires, so controllers can always
+ * use it.
  */
 async function requireSignedInUser(request, h) {
   if (isPublicPath(request.path)) {
@@ -51,6 +68,11 @@ async function requireSignedInUser(request, h) {
 
   const session = getUserSession(request)
   if (!session) {
+    return redirectToSignIn(request, h)
+  }
+
+  if (!hasRoles(session)) {
+    request.yar.reset()
     return redirectToSignIn(request, h)
   }
 
@@ -66,12 +88,18 @@ async function requireSignedInUser(request, h) {
     return redirectToSignIn(request, h)
   }
 
+  if (!pathsForAnyRole.has(request.path) && !hasRequiredRole(session)) {
+    auditAccessDenied(session)
+    return h.redirect(accessDeniedUrl(requestedUrl(request))).takeover()
+  }
+
   return h.continue
 }
 
 /**
  * Signs users in with Entra ID using CDP's @defra/hapi-auth-oidc, and requires
- * a signed-in user on every page except those in publicPaths.
+ * a signed-in user with the required role on every page except those in
+ * publicPaths.
  *
  * It makes every request to Entra ID with fetch, so on CDP they go through the
  * proxy (NODE_USE_ENV_PROXY).
@@ -107,8 +135,10 @@ export const auth = {
             responseMode: 'query',
             externalBaseUrl: config.get('appBaseUrl'),
             earlyRefreshMs: REFRESH_BEFORE_EXPIRY_MS,
-            // In seconds, for every request to Entra ID
             discoveryRequestOptions: {
+              // Checks the ID token's signature, as its roles decide access
+              execute: [enableNonRepudiationChecks],
+              // In seconds, for every request to Entra ID
               timeout: Math.ceil(config.get('outboundRequestTimeout') / 1000)
             }
           },
