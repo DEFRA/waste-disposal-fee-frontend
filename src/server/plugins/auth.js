@@ -47,8 +47,33 @@ function requestedUrl(request) {
   return `${request.path}${request.url.search}`
 }
 
+/**
+ * The page the form was on, from the browser's Referer, when it's this
+ * site's. The address a form posts to can't be opened after sign in.
+ */
+function formPageUrl(request) {
+  try {
+    const referrer = new URL(request.headers.referer)
+    return referrer.host === request.info.host
+      ? `${referrer.pathname}${referrer.search}`
+      : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Where to send the user after they sign in: the page they asked for, or
+ * for a form they posted, the page it was on
+ */
+function returnUrlAfterSignIn(request) {
+  return ['get', 'head'].includes(request.method)
+    ? requestedUrl(request)
+    : formPageUrl(request)
+}
+
 function redirectToSignIn(request, h) {
-  const returnUrl = requestedUrl(request)
+  const returnUrl = returnUrlAfterSignIn(request)
   if (isSafeReturnUrl(returnUrl)) {
     request.yar.set(sessionKeys.authReturnUrl, returnUrl)
   }

@@ -129,6 +129,51 @@ describe('#auth', () => {
     expect(response.headers.location).toBe('/?relativeYear=2025')
   })
 
+  describe('When a form is posted by a user who is not signed in', () => {
+    async function postForm(referer) {
+      return server.inject({
+        method: 'POST',
+        url: '/ChangeFinancialYear',
+        headers: {
+          host: 'calculator.test',
+          ...(referer ? { referer } : {})
+        },
+        payload: { RelativeYear: '2025' }
+      })
+    }
+
+    async function pageAfterSignIn(firstVisit) {
+      const { response } = await signIn(server, {
+        cookie: sessionCookie(firstVisit)
+      })
+      return response.headers.location
+    }
+
+    test('Should return them to the page the form was on after sign in', async () => {
+      const posted = await postForm(
+        'https://calculator.test/ChangeFinancialYear?from=home'
+      )
+
+      expect(posted.headers.location).toBe('/auth/sign-in')
+      expect(await pageAfterSignIn(posted)).toBe(
+        '/ChangeFinancialYear?from=home'
+      )
+    })
+
+    test.each([
+      ['from another site', 'https://elsewhere.test/ChangeFinancialYear'],
+      ['that cannot be read', 'not a url'],
+      ['missing', undefined]
+    ])(
+      'Should send them to the dashboard when the Referer is %s',
+      async (_, referer) => {
+        const posted = await postForm(referer)
+
+        expect(await pageAfterSignIn(posted)).toBe('/')
+      }
+    )
+  })
+
   test('Should start a new session at sign in, so the one from before is no use', async () => {
     const firstVisit = await server.inject({
       method: 'GET',
