@@ -23,5 +23,16 @@ export const paths = {
   runANewCalculation: '/RunANewCalculation',
   runCalculator: '/CalculationRun/RunCalculator',
   runCalculatorConfirmation: '/Confirmation',
-  calculationRunDetails: (runId) => `/CalculationRunDetails/${runId}`
+  calculationRunDetails: (runId) => `/CalculationRunDetails/${runId}`,
+  setRunClassification: (runId) => `/SetRunClassification/${runId}`,
+  calculationRunDelete: (runId) => `/CalculationRunDelete/${runId}`,
+  downloadResultFile: (runId) => `/DownloadResultFile/${runId}`,
+  downloadError: '/DownloadError',
+  // Pages the .NET frontend still serves. CDP's proxy sends these to it.
+  billingInstructions: (runId) => `/BillingInstructions/${runId}`,
+  checkBillingDecisionsFromRunDetails: (runId) =>
+    `/CheckBillingDecisions/${runId}?fromCalculationDetails=True`,
+  retryDraftBillingFile: (runId) => `/RetryDraftBillingFile/${runId}`,
+  sendBillingFile: (runId) => `/SendBillingFile/${runId}`,
+  downloadBillingFile: (runId) => `/DownloadBillingFile/${runId}`
 }

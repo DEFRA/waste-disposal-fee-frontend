@@ -36,6 +36,20 @@ function errorPage(statusCode) {
   }
 }
 
+function errorView(h, statusCode) {
+  const { heading, paragraphs } = errorPage(statusCode)
+  return h
+    .view('error/index', { pageTitle: heading, heading, paragraphs })
+    .code(statusCode)
+}
+
+/**
+ * Answers with the page not found page, e.g. for a route's failAction
+ */
+export function notFound(_request, h) {
+  return errorView(h, statusCodes.notFound).takeover()
+}
+
 export function catchAll(request, h) {
   const { response } = request
 
@@ -44,7 +58,6 @@ export function catchAll(request, h) {
   }
 
   const statusCode = response.output.statusCode
-  const { heading, paragraphs } = errorPage(statusCode)
 
   if (statusCode >= statusCodes.internalServerError) {
     request.logger.error(response?.stack)
@@ -59,11 +72,5 @@ export function catchAll(request, h) {
     return h.redirect(paths.standardError)
   }
 
-  return h
-    .view('error/index', {
-      pageTitle: heading,
-      heading,
-      paragraphs
-    })
-    .code(statusCode)
+  return errorView(h, statusCode)
 }

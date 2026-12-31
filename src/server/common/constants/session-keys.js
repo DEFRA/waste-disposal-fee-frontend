@@ -6,5 +6,6 @@ export const sessionKeys = {
   authReturnUrl: 'authReturnUrl',
   relativeYear: 'relativeYear',
   defaultParametersUploadErrors: 'defaultParametersUploadErrors',
-  localAuthorityUploadErrors: 'localAuthorityUploadErrors'
+  localAuthorityUploadErrors: 'localAuthorityUploadErrors',
+  classificationChanged: 'classificationChanged'
 }

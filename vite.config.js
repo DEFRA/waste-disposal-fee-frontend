@@ -11,6 +11,7 @@ export default defineConfig({
         htmlAssets: 'src/client/assets.html',
         application: 'src/client/javascripts/application.js',
         csvUploadProcessing: 'src/client/javascripts/csv-upload-processing.js',
+        submitFormLink: 'src/client/javascripts/submit-form-link.js',
         applicationCss: 'src/client/stylesheets/application.scss'
       }
     },

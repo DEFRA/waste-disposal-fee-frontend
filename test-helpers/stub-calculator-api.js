@@ -13,6 +13,10 @@ export function stubCalculatorApi() {
   return {
     calculatorRunNameExists: vi.fn().mockResolvedValue(false),
     startCalculatorRun: vi.fn().mockResolvedValue({ started: true }),
+    getCalculatorRun: vi.fn().mockResolvedValue(null),
+    getBillingDecisions: vi
+      .fn()
+      .mockResolvedValue({ accepted: 0, rejected: 0, noAction: 0, pending: 0 }),
     getCalculatorRuns: vi.fn().mockResolvedValue(calculatorRunsPage()),
     getDefaultParameters: vi.fn().mockResolvedValue(null),
     getLocalAuthorityDisposalCosts: vi.fn().mockResolvedValue(null),

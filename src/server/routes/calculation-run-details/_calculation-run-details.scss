@@ -1,0 +1,31 @@
+@use "govuk-frontend" as *;
+
+// Lets values use the space GOV.UK keeps for the actions column, on rows
+// without actions
+@include govuk-media-query($from: tablet) {
+  .app-summary-list--wide-values .govuk-summary-list__row {
+    display: flex;
+
+    &::after {
+      content: none;
+    }
+  }
+
+  .app-summary-list--wide-values .govuk-summary-list__key {
+    flex: 0 0 30%;
+  }
+
+  .app-summary-list--wide-values .govuk-summary-list__value {
+    flex: 1;
+  }
+
+  .app-summary-list--wide-values .govuk-summary-list__actions {
+    width: auto;
+  }
+}
+
+// Long statuses, such as "Accept or reject billing instructions", stay on
+// one line
+.app-tag--no-max-width {
+  max-width: none;
+}

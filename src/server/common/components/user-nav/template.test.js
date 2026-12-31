@@ -37,4 +37,27 @@ describe('User nav Component', () => {
     expect(textOf(document.body)).toBe('')
     expect(document.querySelector('.app-user-nav')).not.toBeNull()
   })
+
+  test('Should show breadcrumbs instead of a back link, when given them', () => {
+    const document = renderComponent('user-nav', {
+      backLink: '/',
+      breadcrumbs: [
+        { text: 'Manage waste disposal fee calculations', href: '/' },
+        { text: 'June run' }
+      ]
+    })
+
+    const nav = document.querySelector('nav.govuk-breadcrumbs')
+    expect(nav.getAttribute('aria-label')).toBe('Breadcrumb')
+    expect(nav.classList).toContain('govuk-!-margin-0')
+    expect(
+      linkByText(nav, 'Manage waste disposal fee calculations').getAttribute(
+        'href'
+      )
+    ).toBe('/')
+    expect(
+      textOf(document.querySelector('.govuk-breadcrumbs__list-item:last-child'))
+    ).toBe('June run')
+    expect(document.querySelector('.govuk-back-link')).toBeNull()
+  })
 })

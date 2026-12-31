@@ -1,0 +1,188 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% macro warning(text) %}
+  {{ govukWarningText({ text: text, iconFallbackText: "Warning" }) }}
+{% endmacro %}
+
+{% block content %}
+  {{ appUserNav({ breadcrumbs: breadcrumbs }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if generationFailed %}
+        <div class="govuk-error-summary" data-module="govuk-error-summary">
+          <div role="alert">
+            <h2 class="govuk-error-summary__title">There was a problem generating the draft billing file</h2>
+            <div class="govuk-error-summary__body">
+              <ul class="govuk-list govuk-error-summary__list">
+                {#- Without JavaScript the link goes to the Retry button; with it, the link retries: see src/client/javascripts/submit-form-link.js -#}
+                <li><a id="retry-link" href="#retry" data-module="app-submit-form-link" data-form="retry-form">Retry</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if calculationFailed %}
+        <div class="govuk-error-summary" data-module="govuk-error-summary">
+          <div role="alert">
+            <h2 class="govuk-error-summary__title">The calculation has failed</h2>
+            <div class="govuk-error-summary__body">
+              <ul class="govuk-list govuk-error-summary__list">
+                <li><a href="{{ deleteHref }}">Please delete this calculation</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if banner %}
+        {% set bannerHtml %}
+          <p class="govuk-notification-banner__heading">{{ banner.title }}</p>
+          <p class="govuk-body">{{ banner.text }}</p>
+        {% endset %}
+        {{ govukNotificationBanner({
+          html: bannerHtml,
+          classes: "govuk-!-margin-bottom-6"
+        }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-xl govuk-!-text-break-word">{{ run.runName }}</h1>
+      {% if intro %}
+        <p class="govuk-body govuk-!-margin-bottom-6">{{ intro }}</p>
+      {% endif %}
+
+      <h2 class="govuk-heading-l govuk-!-padding-top-0">Calculation details</h2>
+      {% set statusHtml -%}
+        {{ govukTag({ text: statusTag.text, classes: statusTag.classes + " app-tag--no-max-width" }) if statusTag }}
+      {%- endset %}
+      {% set classificationHtml -%}
+        {{ govukTag({ text: classificationTag.text, classes: classificationTag.classes }) }}
+      {%- endset %}
+      {% set detailsRows = [
+        { key: { text: "Run name" }, value: { text: run.runName, classes: "govuk-!-text-break-word" } },
+        { key: { text: "Calculation ID" }, value: { text: run.runId } },
+        { key: { text: "Status" }, value: { html: statusHtml } },
+        {
+          key: { text: "Classification" },
+          value: { html: classificationHtml },
+          actions: {
+            items: [{
+              href: changeClassificationHref,
+              text: "Change",
+              visuallyHiddenText: "classification",
+              classes: "govuk-link--no-visited-state"
+            }]
+          } if changeClassificationHref else none
+        },
+        { key: { text: "Financial year" }, value: { text: financialYear } },
+        { key: { text: "Calculation date and time" }, value: { text: run.createdAt | formatLongDateAtTime } },
+        { key: { text: "Run by" }, value: { text: run.createdBy } }
+      ] %}
+      {% if shared %}
+        {% set detailsRows = detailsRows.concat([
+          { key: { text: "Billing file shared" }, value: { text: shared.at | formatLongDateAtTime } },
+          { key: { text: "Shared by" }, value: { text: shared.by } }
+        ]) %}
+      {% endif %}
+      {{ govukSummaryList({ classes: "app-summary-list--wide-values", rows: detailsRows }) }}
+
+      <h2 class="govuk-heading-l">Downloadable files</h2>
+      {% if downloads %}
+        <dl class="govuk-summary-list">
+          {% for download in downloads %}
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key govuk-!-font-weight-regular">{{ download.label }}</dt>
+              <dd class="govuk-summary-list__value govuk-!-text-align-right">
+                {% if download.href %}
+                  <a class="govuk-link govuk-link--no-visited-state" href="{{ download.href }}">{{ download.linkText }}</a>
+                {% else %}
+                  <span class="govuk-hint govuk-!-margin-bottom-0">Unavailable</span>
+                {% endif %}
+              </dd>
+            </div>
+          {% endfor %}
+        </dl>
+      {% else %}
+        <p class="govuk-body">No results file was generated.</p>
+      {% endif %}
+
+      {% if noDraftNeeded %}
+        <p class="govuk-body">No draft billing file is required.</p>
+      {% endif %}
+
+      {% if not tiles.length and classificationWarning %}
+        {{ warning(classificationWarning) }}
+      {% endif %}
+    </div>
+  </div>
+
+  {% if tiles.length %}
+    <h2 class="govuk-heading-l">Actions</h2>
+    {% if classificationWarning %}
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+          {{ warning(classificationWarning) }}
+        </div>
+      </div>
+    {% endif %}
+    <div class="govuk-grid-row app-tile-group">
+      {% for tile in tiles %}
+        <div class="govuk-grid-column-one-third govuk-!-margin-bottom-6">
+          {% call appTile({}) %}
+            <p class="govuk-body govuk-!-font-weight-bold">{{ loop.index }}</p>
+            <p class="govuk-body{% if not tile.hint %} govuk-!-margin-bottom-0{% endif %}{% if tile.textBold %} govuk-!-font-weight-bold{% endif %}">
+              {%- if tile.href -%}
+                <a class="govuk-link govuk-link--no-visited-state" href="{{ tile.href }}">{{ tile.text }}</a>
+              {%- else -%}
+                {{ tile.text }}
+              {%- endif -%}
+            </p>
+            {% if tile.hint %}
+              <p class="govuk-body-s govuk-!-margin-bottom-0{% if tile.hintBold %} govuk-!-font-weight-bold{% endif %}">{{ tile.hint }}</p>
+            {% endif %}
+          {% endcall %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if nextStep %}
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        <h2 class="govuk-heading-l">{{ nextStep.heading }}</h2>
+        {% for paragraph in nextStep.paragraphs %}
+          <p class="govuk-body">{{ paragraph }}</p>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if generationFailed %}
+    {#- Posts to the .NET frontend, which serves the draft billing file pages until they move -#}
+    <form id="retry-form" method="post" action="{{ retryAction }}"></form>
+  {% endif %}
+
+  <div class="govuk-button-group">
+    {% if generationFailed %}
+      {{ govukButton({ text: "Retry", attributes: { id: "retry", form: "retry-form" } }) }}
+    {% endif %}
+    {% if primaryButton %}
+      {{ govukButton({ text: primaryButton.text, href: primaryButton.href }) }}
+    {% endif %}
+    {% if deleteButton %}
+      {{ govukButton({ text: "Delete calculation", href: deleteHref, classes: deleteButton.classes }) }}
+    {% endif %}
+    {% if refreshHref %}
+      <a href="{{ refreshHref }}" class="govuk-link govuk-link--no-visited-state">Refresh the page</a>
+    {% endif %}
+    <a href="{{ paths.home }}" class="govuk-link govuk-link--no-visited-state">Back to dashboard</a>
+  </div>
+
+  {% if generationFailed %}
+    <script type="module" src="{{ getAssetPath('src/client/javascripts/submit-form-link.js') }}"></script>
+  {% endif %}
+{% endblock %}

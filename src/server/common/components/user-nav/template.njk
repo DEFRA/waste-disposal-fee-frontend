@@ -1,8 +1,14 @@
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
 
 <div class="govuk-grid-row govuk-!-margin-bottom-8">
   <div class="govuk-grid-column-full app-user-nav">
-    {% if params.backLink %}
+    {% if params.breadcrumbs and params.breadcrumbs.length %}
+      {{ govukBreadcrumbs({
+        items: params.breadcrumbs,
+        classes: "govuk-!-margin-0"
+      }) }}
+    {% elif params.backLink %}
       {{ govukBackLink({
         href: params.backLink,
         text: params.backLinkText,
