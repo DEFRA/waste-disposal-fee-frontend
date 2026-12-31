@@ -19,9 +19,17 @@ export const entraIdSettings = {
   apiScope: 'ENTRA_ID_API_SCOPE'
 }
 
-// There's no AWS identity to federate locally, so local development uses a client secret
+// On CDP there's no client secret: the app signs in with a token from AWS STS. Locally and in
+// the journey tests there's no AWS identity, so a client secret is set instead
 function usesFederatedCredential() {
-  return config.get('isProduction')
+  return config.get('isProduction') && !config.get('entraId.clientSecret')
+}
+
+/**
+ * @returns how the app proves who it is to Entra ID, for the logs
+ */
+export function entraIdCredentialType() {
+  return usesFederatedCredential() ? 'federated credential' : 'client secret'
 }
 
 /**
@@ -36,8 +44,8 @@ export function missingEntraIdSettings() {
 }
 
 /**
- * How the app proves who it is to Entra ID: in production, with a token from
- * AWS STS that the app registration's federated credential trusts
+ * How the app proves who it is to Entra ID: on CDP, with a token from AWS STS that the app
+ * registration's federated credential trusts, or with a client secret when one is set
  */
 export function entraIdAuthProvider() {
   if (usesFederatedCredential()) {
