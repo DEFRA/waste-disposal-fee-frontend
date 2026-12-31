@@ -16,6 +16,7 @@ export function stubCalculatorApi() {
     getCalculatorRun: vi.fn().mockResolvedValue(null),
     getRunClassifications: vi.fn().mockResolvedValue(null),
     setRunClassification: vi.fn().mockResolvedValue(true),
+    deleteCalculatorRun: vi.fn().mockResolvedValue(undefined),
     getBillingDecisions: vi
       .fn()
       .mockResolvedValue({ accepted: 0, rejected: 0, noAction: 0, pending: 0 }),

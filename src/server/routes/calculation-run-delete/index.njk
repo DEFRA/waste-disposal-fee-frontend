@@ -1,0 +1,28 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% block content %}
+  {{ appUserNav({ backLink: detailsHref }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
+
+      {{ govukSummaryList({ rows: summary }) }}
+
+      <p class="govuk-body">Check that you have selected the correct calculation before deleting it.</p>
+
+      {{ govukWarningText({ text: warning, iconFallbackText: "Warning" }) }}
+
+      <form action="{{ paths.calculationRunDeleteSubmit }}" method="post" novalidate>
+        {{ appCsrfField({ token: crumb }) }}
+        <input type="hidden" name="RunId" value="{{ runId }}">
+        <div class="govuk-button-group">
+          {{ govukButton({ text: "Delete calculation", attributes: { id: "btnDelete" } }) }}
+          <a href="{{ detailsHref }}" class="govuk-link govuk-link--no-visited-state">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,5 +1,6 @@
 import { paths } from '#/server/common/constants/paths.js'
 import { financialYear } from '#/server/common/helpers/relative-year.js'
+import { parseFormRunId } from '#/server/routes/calculation-run-details/run-id.js'
 import {
   canChangeClassification,
   getRunDetailsState,
@@ -42,18 +43,6 @@ function parseReset(value) {
   return Object.values(billingResets).includes(value)
     ? value
     : billingResets.none
-}
-
-/**
- * @returns the run ID from a form, or null unless it's a whole number from 1
- */
-export function parseFormRunId(value) {
-  if (typeof value !== 'string' || !/^\d{1,10}$/.test(value.trim())) {
-    return null
-  }
-
-  const runId = Number(value.trim())
-  return runId >= 1 && runId <= 2147483647 ? runId : null
 }
 
 const shortMonths = [

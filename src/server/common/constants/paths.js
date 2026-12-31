@@ -27,6 +27,7 @@ export const paths = {
   setRunClassification: (runId) => `/SetRunClassification/${runId}`,
   setRunClassificationSubmit: '/SetRunClassification/Submit',
   calculationRunDelete: (runId) => `/CalculationRunDelete/${runId}`,
+  calculationRunDeleteSubmit: '/CalculationRunDelete',
   downloadResultFile: (runId) => `/DownloadResultFile/${runId}`,
   downloadError: '/DownloadError',
   // Pages the .NET frontend still serves. CDP's proxy sends these to it.

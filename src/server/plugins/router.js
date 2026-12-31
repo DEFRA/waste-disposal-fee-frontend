@@ -1,6 +1,7 @@
 import inert from '@hapi/inert'
 
 import { auth } from '../routes/auth/index.js'
+import { calculationRunDelete } from '../routes/calculation-run-delete/index.js'
 import { calculationRunDetails } from '../routes/calculation-run-details/index.js'
 import { changeFinancialYear } from '../routes/change-financial-year/index.js'
 import { defaultParameters } from '../routes/default-parameters/index.js'
@@ -35,6 +36,7 @@ export const router = {
         { plugin: runANewCalculation, options: { calculatorApi, clock } },
         { plugin: calculationRunDetails, options: { calculatorApi } },
         { plugin: setRunClassification, options: { calculatorApi } },
+        { plugin: calculationRunDelete, options: { calculatorApi } },
         standardError
       ])
 
