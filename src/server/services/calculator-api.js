@@ -1,3 +1,5 @@
+import { Readable } from 'node:stream'
+
 import { withTraceId } from '@defra/hapi-tracing'
 
 import { config } from '#/config/config.js'
@@ -68,6 +70,50 @@ function getResponse(url, accessToken) {
       Authorization: `Bearer ${accessToken}`
     })
   })
+}
+
+/**
+ * Sends body as JSON, or nothing when it's undefined, as the signed-in user
+ */
+function sendJson(method, url, accessToken, body) {
+  return fetchApi(url, {
+    method,
+    headers: tracingHeaders({
+      Accept: 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' })
+    }),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  })
+}
+
+/**
+ * An error for an API answer the page can't carry on from, which shows the
+ * error page. Its message has the status and what the API said, for the log.
+ */
+async function failedCall(method, url, response) {
+  const body = await response.text().catch(() => '')
+  return new Error(
+    `Calculator API ${method} ${url.pathname} failed (${response.status} ${response.statusText})${body ? `: ${body}` : ''}`
+  )
+}
+
+/**
+ * @returns the API's answer; an error status throws, so the page shows the
+ * error page
+ */
+async function requireJson(method, path, accessToken, { query, body } = {}) {
+  const url = apiUrl(path, query)
+  const response =
+    method === 'GET'
+      ? await getResponse(url, accessToken)
+      : await sendJson(method, url, accessToken, body)
+
+  if (!response.ok) {
+    throw await failedCall(method, url, response)
+  }
+
+  return response.json()
 }
 
 /**
@@ -250,13 +296,223 @@ export async function getRelativeYears(accessToken) {
   return (await getJson('v1/RelativeYears', accessToken)) ?? []
 }
 
+/**
+ * @returns whether any run, deleted ones included, already has the name
+ */
+export async function calculatorRunNameExists(accessToken, runName) {
+  const page = await requireJson('GET', 'v1/calculatorRuns', accessToken, {
+    query: { runName, includeDeleted: true, pageSize: 1 }
+  })
+  return page.totalRecords > 0
+}
+
+/**
+ * The API's message when it refuses a run, e.g. because one is already
+ * running. These are the .NET frontend's words when its answer can't be read.
+ */
+function refusalMessage(text) {
+  try {
+    return JSON.parse(text)?.message ?? 'An error occurred. Please try again.'
+  } catch {
+    return 'Unable to process the error response.'
+  }
+}
+
+/**
+ * Starts a calculation run: { calculatorRunName, relativeYear, createdBy }
+ * @returns { started: true }, or { started: false, message } when the API
+ * refuses it (422, or 424 when something it depends on failed). Any other
+ * answer throws.
+ */
+export async function startCalculatorRun(accessToken, request) {
+  const url = apiUrl('v1/calculatorRun')
+  const response = await sendJson('POST', url, accessToken, request)
+
+  if (response.status === 202) {
+    return { started: true }
+  }
+
+  if (response.status === 422) {
+    return { started: false, message: refusalMessage(await response.text()) }
+  }
+
+  if (response.status === 424) {
+    return { started: false, message: await response.text() }
+  }
+
+  throw await failedCall('POST', url, response)
+}
+
+function parseOptionalTimestamp(timestamp) {
+  return timestamp ? parseUtcTimestamp(timestamp) : null
+}
+
+/**
+ * The run with its timestamps as Dates
+ */
+function parseRun(run) {
+  return {
+    ...run,
+    createdAt: parseUtcTimestamp(run.createdAt),
+    updatedAt: parseOptionalTimestamp(run.updatedAt),
+    billingFile: run.billingFile && {
+      ...run.billingFile,
+      createdAt: parseUtcTimestamp(run.billingFile.createdAt),
+      sharedAt: parseOptionalTimestamp(run.billingFile.sharedAt)
+    }
+  }
+}
+
+/**
+ * @returns the run, with its timestamps as Dates, or null when the API
+ * answers with an error status, such as for a run that doesn't exist
+ */
+export async function getCalculatorRun(accessToken, runId) {
+  const run = await getJson(`v1/calculatorRuns/${runId}`, accessToken)
+  return run && parseRun(run)
+}
+
+/**
+ * @returns the run's billing decision totals { accepted, rejected, noAction,
+ * pending }. They're for the whole run, so one record is enough.
+ */
+export async function getBillingDecisions(accessToken, runId) {
+  const page = await requireJson(
+    'POST',
+    `v1/producerBillingInstructions/${runId}`,
+    accessToken,
+    { body: { searchQuery: {}, pageNumber: 1, pageSize: 1 } }
+  )
+
+  return {
+    accepted: page.totalAcceptedRecords,
+    rejected: page.totalRejectedRecords,
+    noAction: page.totalNoActionRecords,
+    pending: page.totalPendingRecords
+  }
+}
+
+/**
+ * @returns { classifications, classifiedRuns } for the run: the
+ * classifications it can have, and its year's classified runs with their
+ * timestamps as Dates; or null when the API answers with an error status
+ */
+export async function getRunClassifications(accessToken, runId) {
+  const response = await getJson(
+    `v1/calculatorRuns/${runId}/classifications`,
+    accessToken
+  )
+
+  return (
+    response && {
+      classifications: response.classifications,
+      classifiedRuns: response.classifiedRuns.map(parseRun)
+    }
+  )
+}
+
+/**
+ * Changes the run's classification: { runId, classification }. The API
+ * resets the run's billing if the change needs it.
+ * @returns whether the API made the change
+ */
+export async function setRunClassification(accessToken, request) {
+  const url = apiUrl('v2/calculatorRuns')
+  const response = await sendJson('PUT', url, accessToken, request)
+
+  if (!response.ok) {
+    logger.error((await failedCall('PUT', url, response)).message)
+  }
+
+  return response.ok
+}
+
+/**
+ * Deletes the run. An error status throws, with what the API said.
+ */
+export async function deleteCalculatorRun(accessToken, runId) {
+  const url = apiUrl(`v1/calculatorRuns/${runId}`)
+  const response = await sendJson('DELETE', url, accessToken)
+
+  if (!response.ok) {
+    throw await failedCall('DELETE', url, response)
+  }
+}
+
+/**
+ * The file name in a Content-Disposition header: its filename, or failing
+ * that its filename*, without quotes, as the .NET frontend reads it
+ */
+export function contentDispositionFileName(header) {
+  const parameter = (name) =>
+    header
+      ?.split(';')
+      .map((part) => part.trim())
+      .find((part) => part.toLowerCase().startsWith(`${name}=`))
+      ?.slice(name.length + 1)
+
+  const unquote = (value) => value.replace(/^["']+|["']+$/g, '')
+
+  const fileName = parameter('filename')
+  if (fileName) {
+    return unquote(fileName)
+  }
+
+  const encoded = parameter('filename*')
+  if (encoded) {
+    const value = /^[^']*'[^']*'(.*)$/.exec(encoded)?.[1] ?? encoded
+    try {
+      return unquote(decodeURIComponent(value))
+    } catch {
+      return unquote(value)
+    }
+  }
+
+  return null
+}
+
+/**
+ * @returns the run's results file { body, contentType, fileName }, with body
+ * a stream. Its name is the one the API gives, or Result_{runId}.csv. Any
+ * answer but 200 throws.
+ */
+export async function downloadResultFile(accessToken, runId) {
+  const url = apiUrl(`v1/DownloadResult/${runId}`)
+  const response = await fetchApi(url, {
+    headers: tracingHeaders({ Authorization: `Bearer ${accessToken}` })
+  })
+
+  if (response.status !== 200) {
+    throw await failedCall('GET', url, response)
+  }
+
+  return {
+    body: response.body
+      ? Readable.fromWeb(response.body)
+      : Readable.from([], { objectMode: false }),
+    contentType:
+      response.headers.get('Content-Type') ?? 'application/octet-stream',
+    fileName:
+      contentDispositionFileName(response.headers.get('Content-Disposition')) ??
+      `Result_${runId}.csv`
+  }
+}
+
 export const calculatorApi = {
+  calculatorRunNameExists,
+  deleteCalculatorRun,
+  downloadResultFile,
+  getBillingDecisions,
+  getCalculatorRun,
   getCalculatorRuns,
+  getRunClassifications,
   getDefaultParameters,
   getLocalAuthorityDisposalCosts,
   getRelativeYears,
   hasDefaultParameters,
   hasLocalAuthorityDisposalCosts,
   saveDefaultParameters,
-  saveLocalAuthorityDisposalCosts
+  saveLocalAuthorityDisposalCosts,
+  setRunClassification,
+  startCalculatorRun
 }
