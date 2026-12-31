@@ -1,0 +1,37 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/panel/macro.njk" import govukPanel %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+
+{% block content %}
+  {{ appUserNav({}) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukPanel({
+        titleText: heading,
+        html: "Calculation reference<br><strong>" + (calculationName | escape) + "</strong>"
+      }) }}
+
+      {{ govukTable({
+        caption: "Calculation run financial year",
+        captionClasses: "govuk-visually-hidden",
+        firstCellIsHeader: true,
+        rows: [[{ text: "Financial year" }, { text: financialYear }]]
+      }) }}
+
+      <h2 class="govuk-heading-m">What you need to do</h2>
+      <p class="govuk-body">
+        Your calculation is running. You can leave this page and check its progress from the dashboard.
+      </p>
+
+      <h2 class="govuk-heading-m">What happens next</h2>
+      <p class="govuk-body">
+        When the results are ready, open the calculation from the dashboard. Download and review the results file.
+      </p>
+
+      <div class="govuk-button-group govuk-!-margin-top-6">
+        <a href="{{ paths.home }}" class="govuk-link">Return to dashboard</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

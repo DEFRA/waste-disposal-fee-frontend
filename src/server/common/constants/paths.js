@@ -21,5 +21,7 @@ export const paths = {
   localAuthorityTemplate: '/LocalAuthorityUploadFile/DownloadCsvTemplate',
   localAuthorityConfirmation: '/LocalAuthorityConfirmation',
   runANewCalculation: '/RunANewCalculation',
+  runCalculator: '/CalculationRun/RunCalculator',
+  runCalculatorConfirmation: '/Confirmation',
   calculationRunDetails: (runId) => `/CalculationRunDetails/${runId}`
 }

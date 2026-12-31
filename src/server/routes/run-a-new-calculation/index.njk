@@ -1,0 +1,44 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block content %}
+  {{ appUserNav({ backLink: paths.home }) }}
+
+  {% if errorMessage %}
+    {{ govukErrorSummary({
+      titleText: "There is a problem",
+      errorList: [{ text: errorMessage, href: "#calculation-name-1" }]
+    }) }}
+  {% endif %}
+
+  <form action="{{ paths.runCalculator }}" method="post" novalidate>
+    {{ appCsrfField({ token: crumb }) }}
+
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        <div class="govuk-!-margin-bottom-9">
+          <span class="govuk-caption-l govuk-!-margin-bottom-1">Financial year {{ financialYear }}</span>
+          <h1 class="govuk-heading-xl govuk-!-margin-bottom-4">{{ heading }}</h1>
+
+          {{ govukInput({
+            id: "calculation-name-1",
+            name: "CalculationName",
+            value: calculationName,
+            autocomplete: "name",
+            classes: "govuk-input--width-20",
+            label: { text: "Calculation name", classes: "govuk-visually-hidden" },
+            hint: { text: "Give the calculation a name, so you can easily find it." },
+            errorMessage: { text: errorMessage } if errorMessage else false,
+            formGroup: { classes: "govuk-!-margin-bottom-0" }
+          }) }}
+        </div>
+
+        {{ govukButton({
+          text: "Run the calculator",
+          attributes: { id: "btnRunCalculator" }
+        }) }}
+      </div>
+    </div>
+  </form>
+{% endblock %}
