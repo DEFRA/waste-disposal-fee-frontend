@@ -1,0 +1,25 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block content %}
+  {{ appUserNav({}) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{{ heading }}</h1>
+
+      {{ govukSummaryList({ rows: summary }) }}
+
+      {% if reset == "DraftBillingFile" %}
+        <p class="govuk-body">Your billing decisions have been reset and the draft billing file has been deleted. You can no longer download or share it.</p>
+        <p class="govuk-body">The calculation and its results file have been kept. Its classification has been changed to {{ toLabel }}.</p>
+      {% elif reset == "BillingDecisions" %}
+        <p class="govuk-body">Your billing decisions have been reset. The calculation and its results file have been kept. Its classification has changed to {{ toLabel }}.</p>
+      {% else %}
+        <p class="govuk-body">The run's classification has changed to {{ toLabel }}.</p>
+      {% endif %}
+
+      {{ govukButton({ text: "Return to the calculation details", href: detailsHref }) }}
+    </div>
+  </div>
+{% endblock %}

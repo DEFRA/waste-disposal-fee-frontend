@@ -25,6 +25,7 @@ export const paths = {
   runCalculatorConfirmation: '/Confirmation',
   calculationRunDetails: (runId) => `/CalculationRunDetails/${runId}`,
   setRunClassification: (runId) => `/SetRunClassification/${runId}`,
+  setRunClassificationSubmit: '/SetRunClassification/Submit',
   calculationRunDelete: (runId) => `/CalculationRunDelete/${runId}`,
   downloadResultFile: (runId) => `/DownloadResultFile/${runId}`,
   downloadError: '/DownloadError',

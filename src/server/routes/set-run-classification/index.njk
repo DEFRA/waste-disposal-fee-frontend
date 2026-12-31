@@ -1,0 +1,88 @@
+{% extends 'layouts/page.njk' %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% block content %}
+  {{ appUserNav({ breadcrumbs: breadcrumbs }) }}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <form action="{{ paths.setRunClassificationSubmit }}" method="post" novalidate>
+        {{ appCsrfField({ token: crumb }) }}
+        <input type="hidden" name="RunId" value="{{ runId }}">
+
+        {% if errorMessage %}
+          {{ govukErrorSummary({
+            titleText: "There is a problem",
+            errorList: [{ text: errorMessage, href: "#ClassifyRunType" }]
+          }) }}
+        {% endif %}
+
+        {% if notice %}
+          {% set noticeHtml %}
+            {% if notice.type == "TestOnlyIncompleted" %}
+              <p class="govuk-notification-banner__heading">
+                Run {{ notice.incompleteOfficialRunId }} is already classified, but its billing file has not yet been shared with the FSS.
+              </p>
+              <p class="govuk-body">
+                Until that run is completed, you may only classify this as a test run.<br>
+                If you want to make this an official run that can generate a billing file, you will
+                need to either share the billing file for the run {{ notice.incompleteOfficialRunId }}
+                with the FSS or change the run's classification to Unclassified or Test.
+              </p>
+            {% elif notice.type == "TestOnlyOutdated" %}
+              <p class="govuk-body-s"><b>Test run</b></p>
+              <p class="govuk-body-s">
+                This run is out of date, the invoice position used for this run has been superseded
+                through the classification of other runs as designated runs in this financial year.
+                The classification as a Test run is the only option available.
+              </p>
+            {% else %}
+              {% for completed in notice.completed %}
+                <p class="govuk-body-s">
+                  <strong>{{ completed.label }}</strong><br>
+                  {{ completed.text }}
+                </p>
+              {% endfor %}
+            {% endif %}
+          {% endset %}
+          {{ govukNotificationBanner({ html: noticeHtml }) }}
+        {% endif %}
+
+        <h1 class="govuk-heading-l">{{ heading }}</h1>
+
+        {{ govukSummaryList({ rows: summary }) }}
+
+        {{ govukDetails({
+          summaryText: "What do the classifications mean?",
+          html: '
+            <p class="govuk-body govuk-!-margin-bottom-0"><strong>Unclassified</strong></p>
+            <p class="govuk-body">A calculation that has not been classified yet. It cannot have billing instructions or a draft billing file until you classify it.</p>
+            <p class="govuk-body govuk-!-margin-bottom-0"><strong>Test</strong></p>
+            <p class="govuk-body">An unofficial calculation used to review results. It cannot generate or share a billing file.</p>
+            <p class="govuk-body govuk-!-margin-bottom-0"><strong>Initial</strong></p>
+            <p class="govuk-body">The first official calculation for a financial year. It can generate a billing file.</p>
+            <p class="govuk-body govuk-!-margin-bottom-0"><strong>Recalculation</strong></p>
+            <p class="govuk-body govuk-!-margin-bottom-0">A later official calculation for the same financial year. It uses updated information and can generate a billing file.</p>'
+        }) }}
+
+        {{ govukRadios({
+          name: "ClassifyRunType",
+          fieldset: {
+            legend: { text: "Classification", classes: "govuk-visually-hidden" }
+          },
+          errorMessage: { text: errorMessage } if errorMessage else false,
+          items: options
+        }) }}
+
+        <div class="govuk-button-group">
+          {{ govukButton({ text: "Continue" }) }}
+          <a class="govuk-link govuk-link--no-visited-state" href="{{ detailsHref }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

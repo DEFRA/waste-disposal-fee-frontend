@@ -8,6 +8,7 @@ import { localAuthorityDisposalCosts } from '../routes/local-authority-disposal-
 import { health } from '../routes/health/index.js'
 import { home } from '../routes/home/index.js'
 import { runANewCalculation } from '../routes/run-a-new-calculation/index.js'
+import { setRunClassification } from '../routes/set-run-classification/index.js'
 import { standardError } from '../routes/standard-error/index.js'
 import { serveStaticFiles } from './serve-static-files.js'
 import { config } from '#/config/config.js'
@@ -33,6 +34,7 @@ export const router = {
         },
         { plugin: runANewCalculation, options: { calculatorApi, clock } },
         { plugin: calculationRunDetails, options: { calculatorApi } },
+        { plugin: setRunClassification, options: { calculatorApi } },
         standardError
       ])
 
